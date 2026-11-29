@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -11,11 +11,11 @@
 
 #include "prism/Widget.h"
 
-namespace UVE::Host {
+namespace AE::Host {
 class HubWindowHost;
 }
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 
 /// PRISM's fonts, themes and locales ship beside every launcher executable under this name.
 inline constexpr std::string_view kPrismAssetsDirectoryName = "prism_assets";
@@ -55,4 +55,4 @@ void RequestLauncherClose();
 /// Zooms the launcher interface live (1.0 = 100%).
 void SetLauncherUserScale(float scale);
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI

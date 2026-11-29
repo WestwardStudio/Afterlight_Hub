@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace UVE::Logging {
+namespace AE::Logging {
 
 enum class LogLevel { Info, Warning, Error, Fatal };
 
@@ -24,9 +24,9 @@ inline void LogFormat(const LogLevel level, const std::string_view message) {
     WriteLogLine(level, message);
 }
 
-} // namespace UVE::Logging
+} // namespace AE::Logging
 
-#define UVE_INFO(...) ::UVE::Logging::LogFormat(::UVE::Logging::LogLevel::Info, __VA_ARGS__)
-#define UVE_WARNING(...) ::UVE::Logging::LogFormat(::UVE::Logging::LogLevel::Warning, __VA_ARGS__)
-#define UVE_ERROR(...) ::UVE::Logging::LogFormat(::UVE::Logging::LogLevel::Error, __VA_ARGS__)
-#define UVE_FATAL(...) ::UVE::Logging::LogFormat(::UVE::Logging::LogLevel::Fatal, __VA_ARGS__)
+#define AE_INFO(...) ::AE::Logging::LogFormat(::AE::Logging::LogLevel::Info, __VA_ARGS__)
+#define AE_WARNING(...) ::AE::Logging::LogFormat(::AE::Logging::LogLevel::Warning, __VA_ARGS__)
+#define AE_ERROR(...) ::AE::Logging::LogFormat(::AE::Logging::LogLevel::Error, __VA_ARGS__)
+#define AE_FATAL(...) ::AE::Logging::LogFormat(::AE::Logging::LogLevel::Fatal, __VA_ARGS__)

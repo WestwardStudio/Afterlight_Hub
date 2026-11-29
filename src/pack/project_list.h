@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -14,7 +14,7 @@
 #include "project_compatibility.h"
 #include "project_registry.h"
 
-namespace UVE::Pack {
+namespace AE::Pack {
 
 enum class ProjectListSort : std::uint8_t {
     RecentlyOpened = 0,
@@ -53,10 +53,10 @@ struct ProjectListRow final {
 
 /// Settings of the project launcher itself, kept beside the project registry.
 inline constexpr std::string_view kLauncherSettingsFileName = "launcher_settings.json";
-inline constexpr std::string_view kLauncherSettingsFormat = "uvlaunchersettings";
+inline constexpr std::string_view kLauncherSettingsFormat = "aelaunchersettings";
 inline constexpr std::uint32_t kCurrentLauncherSettingsSchemaVersion = 1U;
 /// Folder under the user's home directory new projects go to until the user picks another.
-inline constexpr std::string_view kDefaultProjectsDirectoryName = "UniVex Projects";
+inline constexpr std::string_view kDefaultProjectsDirectoryName = "AfterlightEngine Projects";
 
 struct LauncherSettings final {
     std::filesystem::path defaultProjectLocation;
@@ -75,7 +75,7 @@ inline constexpr float kMaximumInterfaceZoom = 2.0F;
 [[nodiscard]] LauncherSettings LoadLauncherSettings(const std::filesystem::path& file);
 [[nodiscard]] bool SaveLauncherSettings(const std::filesystem::path& file, const LauncherSettings& settings);
 
-/// Result of resolving a `.uvproject` manifest from a user-selected folder or file path.
+/// Result of resolving a `.aeproject` manifest from a user-selected folder or file path.
 struct ProjectFolderLookupResult final {
     std::optional<std::filesystem::path> projectFile;
     std::vector<std::filesystem::path> candidates;
@@ -83,13 +83,13 @@ struct ProjectFolderLookupResult final {
     std::string message;
 };
 
-/// True when `path` names a `.uvproject` manifest (case-insensitive, including bare `.uvproject`).
+/// True when `path` names a `.aeproject` manifest (case-insensitive, including bare `.aeproject`).
 [[nodiscard]] bool IsProjectManifestFileName(const std::filesystem::path& path);
 
-/// Resolves a `.uvproject` (or legacy `.uveditor`) manifest from `path` (a file or a project
+/// Resolves a `.aeproject` (or legacy `.aeeditor`) manifest from `path` (a file or a project
 /// directory). When `storageAccessRestricted` is true and no manifest is visible in a readable
 /// directory, surfaces an actionable All Files Access message instead of reporting the folder empty.
 [[nodiscard]] ProjectFolderLookupResult FindProjectManifestInFolder(
     const std::filesystem::path& path, bool storageAccessRestricted = false);
 
-} // namespace UVE::Pack
+} // namespace AE::Pack

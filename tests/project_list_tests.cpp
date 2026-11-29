@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "project_list.h"
 
@@ -17,7 +17,7 @@
 #include "project_template.h"
 #include "process_launcher.h"
 
-namespace UVE::Pack::Tests {
+namespace AE::Pack::Tests {
 namespace {
 
 inline constexpr Core::Version kEngine{1U, 4U, 0U, 0U};
@@ -25,7 +25,7 @@ inline constexpr Core::Version kEngine{1U, 4U, 0U, 0U};
 [[nodiscard]] ProjectRegistryEntry Entry(const char* name, const std::int64_t opened,
                                                const Platform::EditorProjectVersion version, const bool favorite) {
     ProjectRegistryEntry entry;
-    entry.projectFile = std::filesystem::path("/projects") / name / (std::string(name) + ".uvproject");
+    entry.projectFile = std::filesystem::path("/projects") / name / (std::string(name) + ".aeproject");
     entry.displayName = name;
     entry.lastOpenedUnixSeconds = opened;
     entry.engineVersion = version;
@@ -84,7 +84,7 @@ TEST(ProjectListTest, StatusFollowsCompatibilityAndMissingFiles) {
 }
 
 TEST(LauncherSettingsTest, RoundTripsAndFallsBackToDefaults) {
-    const std::filesystem::path root = ::UVE::Tests::MakeTestCaseDirectory("launcher");
+    const std::filesystem::path root = ::AE::Tests::MakeTestCaseDirectory("launcher");
     const std::filesystem::path file = root / kLauncherSettingsFileName;
 
     const LauncherSettings defaults = LoadLauncherSettings(file);
@@ -101,7 +101,7 @@ TEST(LauncherSettingsTest, RoundTripsAndFallsBackToDefaults) {
 }
 
 TEST(LauncherSettingsTest, ZoomRoundTripsAndIsClamped) {
-    const std::filesystem::path root = ::UVE::Tests::MakeTestCaseDirectory("zoom");
+    const std::filesystem::path root = ::AE::Tests::MakeTestCaseDirectory("zoom");
     const std::filesystem::path file = root / "settings.json";
     LauncherSettings settings;
     settings.defaultProjectLocation = root / "Games";
@@ -112,12 +112,12 @@ TEST(LauncherSettingsTest, ZoomRoundTripsAndIsClamped) {
     EXPECT_FLOAT_EQ(loaded.hubZoom, 1.25F);
     EXPECT_FLOAT_EQ(loaded.editorZoom, kMaximumInterfaceZoom);
     EXPECT_FLOAT_EQ(LoadLauncherSettings(root / "missing.json").hubZoom, 1.0F);
-    EXPECT_EQ(MakeEditorLaunchArguments("a.uvproject", {}, 0.75F).back(), "0.750000");
+    EXPECT_EQ(MakeEditorLaunchArguments("a.aeproject", {}, 0.75F).back(), "0.750000");
     std::filesystem::remove_all(root);
 }
 
 TEST(EngineInstallTest, FindsEditorBesideTheLauncher) {
-    const std::filesystem::path root = ::UVE::Tests::MakeTestCaseDirectory("install");
+    const std::filesystem::path root = ::AE::Tests::MakeTestCaseDirectory("install");
     const Core::Version version{0U, 1U, 0U, 1U};
     EXPECT_FALSE(ResolveEngineInstall(root, version).IsFound());
 
@@ -133,16 +133,16 @@ TEST(EngineInstallTest, FindsEditorBesideTheLauncher) {
 }
 
 TEST(EngineInstallTest, EditorArgumentsOpenTheProject) {
-    EXPECT_EQ(MakeEditorLaunchArguments("/p/Game.uvproject"),
-              (std::vector<std::string>{std::string(kEditorProjectOption), "/p/Game.uvproject"}));
-    EXPECT_EQ(MakeEditorLaunchArguments("/p/Game.uvproject", "/r/projects.uvregistry"),
-              (std::vector<std::string>{std::string(kEditorProjectOption), "/p/Game.uvproject",
-                                        std::string(kEditorProjectRegistryOption), "/r/projects.uvregistry"}));
+    EXPECT_EQ(MakeEditorLaunchArguments("/p/Game.aeproject"),
+              (std::vector<std::string>{std::string(kEditorProjectOption), "/p/Game.aeproject"}));
+    EXPECT_EQ(MakeEditorLaunchArguments("/p/Game.aeproject", "/r/projects.aeregistry"),
+              (std::vector<std::string>{std::string(kEditorProjectOption), "/p/Game.aeproject",
+                                        std::string(kEditorProjectRegistryOption), "/r/projects.aeregistry"}));
 }
 
 #if !defined(_WIN32)
 TEST(ProcessLauncherTest, LaunchesAndReportsMissingPrograms) {
-    const std::filesystem::path root = ::UVE::Tests::MakeTestCaseDirectory("launch");
+    const std::filesystem::path root = ::AE::Tests::MakeTestCaseDirectory("launch");
     const std::filesystem::path marker = root / "ran";
     const Platform::ProcessLaunchResult launched =
         Platform::LaunchDetachedProcess({"touch", {marker.string()}, {}});
@@ -160,7 +160,7 @@ TEST(ProcessLauncherTest, LaunchesAndReportsMissingPrograms) {
 #endif
 
 TEST(ProjectFolderLookupTest, FindsNormalUppercaseBareAndLegacyManifests) {
-    const std::filesystem::path root = ::UVE::Tests::MakeTestCaseDirectory();
+    const std::filesystem::path root = ::AE::Tests::MakeTestCaseDirectory();
     const auto touch = [](const std::filesystem::path& file) {
         std::filesystem::create_directories(file.parent_path());
         std::ofstream output(file, std::ios::binary | std::ios::trunc);
@@ -168,36 +168,36 @@ TEST(ProjectFolderLookupTest, FindsNormalUppercaseBareAndLegacyManifests) {
     };
 
     const std::filesystem::path normalDir = root / "normal";
-    touch(normalDir / "MyGame.uvproject");
+    touch(normalDir / "MyGame.aeproject");
     const ProjectFolderLookupResult normal = FindProjectManifestInFolder(normalDir);
     ASSERT_TRUE(normal.projectFile.has_value());
-    EXPECT_EQ(*normal.projectFile, normalDir / "MyGame.uvproject");
+    EXPECT_EQ(*normal.projectFile, normalDir / "MyGame.aeproject");
 
-    const ProjectFolderLookupResult direct = FindProjectManifestInFolder(normalDir / "MyGame.uvproject");
+    const ProjectFolderLookupResult direct = FindProjectManifestInFolder(normalDir / "MyGame.aeproject");
     ASSERT_TRUE(direct.projectFile.has_value());
-    EXPECT_EQ(*direct.projectFile, normalDir / "MyGame.uvproject");
+    EXPECT_EQ(*direct.projectFile, normalDir / "MyGame.aeproject");
 
     const std::filesystem::path upperDir = root / "upper";
-    touch(upperDir / "MyGame.UVPROJECT");
+    touch(upperDir / "MyGame.AEPROJECT");
     const ProjectFolderLookupResult upper = FindProjectManifestInFolder(upperDir);
     ASSERT_TRUE(upper.projectFile.has_value());
-    EXPECT_EQ(*upper.projectFile, upperDir / "MyGame.UVPROJECT");
+    EXPECT_EQ(*upper.projectFile, upperDir / "MyGame.AEPROJECT");
 
     const std::filesystem::path bareDir = root / "bare";
-    touch(bareDir / ".uvproject");
+    touch(bareDir / ".aeproject");
     const ProjectFolderLookupResult bare = FindProjectManifestInFolder(bareDir);
     ASSERT_TRUE(bare.projectFile.has_value());
-    EXPECT_EQ(*bare.projectFile, bareDir / ".uvproject");
+    EXPECT_EQ(*bare.projectFile, bareDir / ".aeproject");
 
     const std::filesystem::path legacyDir = root / "legacy";
-    touch(legacyDir / "OldGame.uveditor");
+    touch(legacyDir / "OldGame.aeeditor");
     const ProjectFolderLookupResult legacy = FindProjectManifestInFolder(legacyDir);
     ASSERT_TRUE(legacy.projectFile.has_value());
-    EXPECT_EQ(*legacy.projectFile, legacyDir / "OldGame.uvproject");
+    EXPECT_EQ(*legacy.projectFile, legacyDir / "OldGame.aeproject");
 
     const std::filesystem::path multiDir = root / "multi";
-    touch(multiDir / "A.uvproject");
-    touch(multiDir / "B.uvproject");
+    touch(multiDir / "A.aeproject");
+    touch(multiDir / "B.aeproject");
     const ProjectFolderLookupResult multi = FindProjectManifestInFolder(multiDir);
     EXPECT_FALSE(multi.projectFile.has_value());
     EXPECT_EQ(multi.candidates.size(), 2U);
@@ -207,7 +207,7 @@ TEST(ProjectFolderLookupTest, FindsNormalUppercaseBareAndLegacyManifests) {
     const ProjectFolderLookupResult emptyUnrestricted = FindProjectManifestInFolder(emptyDir, false);
     EXPECT_FALSE(emptyUnrestricted.projectFile.has_value());
     EXPECT_FALSE(emptyUnrestricted.accessDenied);
-    EXPECT_NE(emptyUnrestricted.message.find(".uvproject"), std::string::npos);
+    EXPECT_NE(emptyUnrestricted.message.find(".aeproject"), std::string::npos);
 
     const ProjectFolderLookupResult emptyRestricted = FindProjectManifestInFolder(emptyDir, true);
     EXPECT_FALSE(emptyRestricted.projectFile.has_value());
@@ -218,4 +218,4 @@ TEST(ProjectFolderLookupTest, FindsNormalUppercaseBareAndLegacyManifests) {
 }
 
 } // namespace
-} // namespace UVE::Pack::Tests
+} // namespace AE::Pack::Tests

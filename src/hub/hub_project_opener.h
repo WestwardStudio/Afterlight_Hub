@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -11,7 +11,7 @@
 #include "process_launcher.h"
 #include "project_registry.h"
 
-namespace UVE::Hub {
+namespace AE::Hub {
 
 struct ProjectOpenResult final {
     bool launched = false;
@@ -21,7 +21,7 @@ struct ProjectOpenResult final {
 /// Opens `projectFile` in the engine the user chose for it (from `registryFile`), else the engine
 /// matching the project, and records it as opened. `registryOverride` is handed to the editor when
 /// the Hub itself runs on an isolated registry. Used by the Hub window and by opening a project file
-/// directly (double-clicking a .uvproject).
+/// directly (double-clicking a .aeproject).
 [[nodiscard]] ProjectOpenResult OpenProjectInEngine(const std::filesystem::path& projectFile,
                                                           const std::vector<Online::InstalledEngine>& engines,
                                                           const std::filesystem::path& registryFile,
@@ -33,4 +33,4 @@ struct ProjectOpenResult final {
 /// in-process from the engine's editor library. Empty on other platforms, and once taken.
 [[nodiscard]] std::optional<Platform::ProcessLaunchDesc> TakePendingEditorLaunch();
 
-} // namespace UVE::Hub
+} // namespace AE::Hub

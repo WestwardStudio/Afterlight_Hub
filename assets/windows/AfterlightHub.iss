@@ -1,7 +1,7 @@
-; Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+; Copyright (c) 2026 Westward Studio. All Rights Reserved.
 ;
-; The UniVex Hub installer for Windows: a standard setup wizard (welcome, install folder, Start menu
-; folder, shortcuts and file association, progress, finish with "Launch UniVex Hub") and an
+; The Afterlight Hub installer for Windows: a standard setup wizard (welcome, install folder, Start menu
+; folder, shortcuts and file association, progress, finish with "Launch Afterlight Hub") and an
 ; uninstaller in Apps & features. Compiled by Inno Setup's ISCC, run by
 ; Engine/Tools/make_hub_installer.py, which passes every value below with /D so names, version and
 ; contents come from one place (the C++ headers the Hub reads, checked by test_shared_names.py).

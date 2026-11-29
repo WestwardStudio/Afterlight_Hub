@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "logging_macros.h"
 
@@ -10,7 +10,7 @@
 #include <android/log.h>
 #endif
 
-namespace UVE::Logging {
+namespace AE::Logging {
 namespace {
 
 std::mutex g_logMutex;
@@ -54,7 +54,7 @@ void WriteLogLine(const LogLevel level, const std::string_view message) {
     if (level == LogLevel::Warning) prio = ANDROID_LOG_WARN;
     else if (level == LogLevel::Error) prio = ANDROID_LOG_ERROR;
     else if (level == LogLevel::Fatal) prio = ANDROID_LOG_FATAL;
-    __android_log_print(prio, "UniVex", "%.*s", static_cast<int>(message.size()), message.data());
+    __android_log_print(prio, "AfterlightEngine", "%.*s", static_cast<int>(message.size()), message.data());
 #else
     if (level == LogLevel::Error || level == LogLevel::Fatal) {
         std::fprintf(stderr, "[%s] %.*s\n", tag, static_cast<int>(message.size()), message.data());
@@ -66,4 +66,4 @@ void WriteLogLine(const LogLevel level, const std::string_view message) {
     }
 }
 
-} // namespace UVE::Logging
+} // namespace AE::Logging

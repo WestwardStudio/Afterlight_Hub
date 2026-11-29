@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-UniVex Hub includes, links against, or bundles the third-party open-source libraries, fonts, and runtime components listed below. Each component remains under its own license.
+Afterlight Hub includes, links against, or bundles the third-party open-source libraries, fonts, and runtime components listed below. Each component remains under its own license.
 
 ## Libraries fetched by CMake
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 UniVex Studios. All Rights Reserved.
-"""Downloads the latest ABI-matching UniVex Engine .uvpackage and verifies its SHA-256 checksum.
+# Copyright (c) 2026 Westward Studio. All Rights Reserved.
+"""Downloads the latest ABI-matching AfterlightEngine Engine .aepackage and verifies its SHA-256 checksum.
 
-Used by UniVex Hub CI to test end-to-end Android dlopen(uve_editor) against a real engine package
-published by UniVexStudio/UniVex_Engine without any git submodule or engine rebuild.
+Used by Afterlight Hub CI to test end-to-end Android dlopen(ae_editor) against a real engine package
+published by WestwardStudio/Afterlight_Engine without any git submodule or engine rebuild.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-DEFAULT_REPOS = ("UniVexStudio/UniVexReleases", "UniVexStudio/UniVexReleases-Dev")
-PACKAGE_PREFIX = "univex-engine-"
-PACKAGE_EXT = ".uvpackage"
+DEFAULT_REPOS = ("WestwardStudio/AfterlightReleases", "WestwardStudio/AfterlightReleases-Dev")
+PACKAGE_PREFIX = "afterlight-engine-"
+PACKAGE_EXT = ".aepackage"
 CHECKSUM_SUFFIX = ".sha256"
 CHUNK_BYTES = 1 << 16
 
@@ -27,7 +27,7 @@ CHUNK_BYTES = 1 << 16
 def _request_json(url: str, token: str | None) -> list[dict]:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "UniVexHub-CI/1.0",
+        "User-Agent": "AfterlightHub-CI/1.0",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -37,7 +37,7 @@ def _request_json(url: str, token: str | None) -> list[dict]:
 
 
 def _download_file(url: str, dest: Path, token: str | None) -> None:
-    headers = {"User-Agent": "UniVexHub-CI/1.0"}
+    headers = {"User-Agent": "AfterlightHub-CI/1.0"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)

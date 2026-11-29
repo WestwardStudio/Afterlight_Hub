@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "launcher_window.h"
 
@@ -15,7 +15,7 @@
 #include "prism/Theme.h"
 #include "prism/WindowChrome.h"
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 namespace {
 
 inline constexpr std::uint32_t kFocusedFrameRateCap = 60U;
@@ -53,18 +53,18 @@ int RunLauncherWindow(const LauncherWindowDesc& desc,
     Host::HubWindowHost windowHost(config);
     try {
         if (!windowHost.Initialize()) {
-            UVE_ERROR("{}: no window could be created", desc.title);
+            AE_ERROR("{}: no window could be created", desc.title);
             return kLauncherStartupFailedExitCode;
         }
         void* const nativeWindow = windowHost.GetNativeWindowHandle();
         if (nativeWindow == nullptr) {
-            UVE_ERROR("{}: no window handle was returned", desc.title);
+            AE_ERROR("{}: no window handle was returned", desc.title);
             windowHost.Shutdown();
             return kLauncherStartupFailedExitCode;
         }
         Editor::EditorHost uiHost;
         if (!uiHost.Initialize(Window::GlfwWindowFromNativeHandle(nativeWindow), desc.prismAssetsDirectory)) {
-            UVE_ERROR("{}: the interface could not start", desc.title);
+            AE_ERROR("{}: the interface could not start", desc.title);
             windowHost.Shutdown();
             return kLauncherStartupFailedExitCode;
         }
@@ -111,18 +111,18 @@ int RunLauncherWindow(const LauncherWindowDesc& desc,
         windowHost.Shutdown();
         return 0;
     } catch (const std::exception& exception) {
-        UVE_FATAL("launcher: unhandled exception - shutting down: {}", exception.what());
+        AE_FATAL("launcher: unhandled exception - shutting down: {}", exception.what());
     } catch (...) {
-        UVE_FATAL("launcher: unhandled non-std::exception - shutting down");
+        AE_FATAL("launcher: unhandled non-std::exception - shutting down");
     }
     if (windowHost.IsRunning()) {
         try {
             windowHost.Shutdown();
         } catch (...) {
-            UVE_FATAL("launcher: shutting down after an exception failed as well");
+            AE_FATAL("launcher: shutting down after an exception failed as well");
         }
     }
     return Host::HubWindowHost::kUnhandledExceptionExitCode;
 }
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI

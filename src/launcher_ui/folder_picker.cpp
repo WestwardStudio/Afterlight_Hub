@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "folder_picker.h"
 
@@ -28,7 +28,7 @@
 #include <windows.h>
 #endif
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 namespace {
 
 inline constexpr float kPickerWidth = 540.0F;
@@ -95,7 +95,7 @@ void SortByName(std::vector<std::filesystem::path>& paths) {
 [[nodiscard]] bool IsProjectManifestEntry(const std::filesystem::path& entryPath) {
     const std::string name = Lowercase(entryPath.filename().string());
     const std::string ext = Lowercase(entryPath.extension().string());
-    return ext == ".uvproject" || name == ".uvproject" || ext == ".uveditor";
+    return ext == ".aeproject" || name == ".aeproject" || ext == ".aeeditor";
 }
 
 [[nodiscard]] bool FolderContainsProjectFile(const std::filesystem::path& directory) {
@@ -295,7 +295,7 @@ void ShowFolder(const std::shared_ptr<FolderPickerState>& state, const std::file
         const bool needsStorage = g_hasStorageAccess && !g_hasStorageAccess();
         const char* message = nullptr;
         if (needsStorage) {
-            message = "Storage access is off. Tap 'Allow Storage' above so Android shows .uvproject files here.";
+            message = "Storage access is off. Tap 'Allow Storage' above so Android shows .aeproject files here.";
         } else if (!readable) {
             message = "This folder cannot be read. Choose another place above.";
         } else if (pickFiles) {
@@ -420,7 +420,7 @@ void ShowFolder(const std::shared_ptr<FolderPickerState>& state, const std::file
         storage.success) {
         addJump("Storage", storage.directory);
     }
-    if (const char* const pubDocs = std::getenv("UNIVEX_ANDROID_PUBLIC_DOCS"); pubDocs != nullptr && pubDocs[0] != '\0') {
+    if (const char* const pubDocs = std::getenv("AE_ANDROID_PUBLIC_DOCS"); pubDocs != nullptr && pubDocs[0] != '\0') {
         addJump("Documents", std::filesystem::path(pubDocs));
     } else if (const Platform::ApplicationUserDataDirectoryResult docs = Platform::ResolveUserDocumentsDirectory();
                docs.success) {
@@ -430,7 +430,7 @@ void ShowFolder(const std::shared_ptr<FolderPickerState>& state, const std::file
         dl.success) {
         addJump("Downloads", dl.directory);
     }
-    if (const char* const appDocs = std::getenv("UNIVEX_ANDROID_APP_EXT_DOCS"); appDocs != nullptr && appDocs[0] != '\0') {
+    if (const char* const appDocs = std::getenv("AE_ANDROID_APP_EXT_DOCS"); appDocs != nullptr && appDocs[0] != '\0') {
         addJump("App Files", std::filesystem::path(appDocs));
     }
     // Surface mounted external SD cards / USB volumes under /storage/ when readable.
@@ -452,7 +452,7 @@ void ShowFolder(const std::shared_ptr<FolderPickerState>& state, const std::file
     }
     if (g_hasStorageAccess && g_requestStorageAccess && !g_hasStorageAccess()) {
         state->grantButton = prism::make<prism::Button>("Allow Storage", prism::Icon::Lock, prism::ButtonStyle::Primary);
-        state->grantButton->setTooltip("Grant Android All Files Access to see .uvproject files in shared storage");
+        state->grantButton->setTooltip("Grant Android All Files Access to see .aeproject files in shared storage");
         state->grantButton->onClick = [weak = std::weak_ptr<FolderPickerState>(state)] {
             if (g_requestStorageAccess) {
                 g_requestStorageAccess();
@@ -464,7 +464,7 @@ void ShowFolder(const std::shared_ptr<FolderPickerState>& state, const std::file
         shortcuts->add(state->grantButton);
 
         state->storageNotice = prism::make<prism::Label>(
-            "All Files Access is off - Android hides .uvproject files in shared storage. Tap 'Allow Storage' above.",
+            "All Files Access is off - Android hides .aeproject files in shared storage. Tap 'Allow Storage' above.",
             prism::FontRole::Small);
         state->storageNotice->setColor(&prism::Theme::warning);
 
@@ -668,7 +668,7 @@ void ShowFolderPicker(const std::string& title, const std::filesystem::path& sta
 void ShowProjectPicker(const std::string& title, const std::filesystem::path& start,
                           std::function<void(const std::filesystem::path&)> onPicked) {
     auto state = std::make_shared<FolderPickerState>();
-    state->fileSuffixes = {".uvproject", ".uveditor"};
+    state->fileSuffixes = {".aeproject", ".aeeditor"};
     state->tagProjectFolders = true;
     const prism::Ref<prism::Box> body = BuildPickerBody(state);
     body->add(state->problem);
@@ -736,4 +736,4 @@ void ShowFilePicker(const std::string& title, const std::filesystem::path& start
                       ResponsivePickerWidth());
 }
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI

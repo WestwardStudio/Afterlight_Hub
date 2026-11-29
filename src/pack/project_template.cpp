@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "project_template.h"
 
@@ -17,7 +17,7 @@
 #include "asset_guid.h"
 #include "pack_json.h"
 
-namespace UVE::Pack {
+namespace AE::Pack {
 namespace {
 
 using Json = nlohmann::json;
@@ -424,8 +424,8 @@ ProjectCreationResult CreateProjectFromTemplate(const ProjectTemplate& projectTe
     package.engineVersion = {engineVersion.major, engineVersion.minor, engineVersion.patch, engineVersion.build};
     package.contentRoot = contentRoot;
     // Default filenames per contracts/v2/uvproject_contract.md.
-    package.assetDatabasePath = ".uvassetdb";
-    package.settingsPath = "project.uvsettings";
+    package.assetDatabasePath = ".aeassetdb";
+    package.settingsPath = "project.aesettings";
     package.startupScenePath = projectTemplate.startupScenePath;
     package.rendererProfile = rendererProfile;
     const std::filesystem::path stagedManifest =
@@ -485,4 +485,4 @@ bool RemoveProjectStarterScene(const std::filesystem::path& projectRoot) {
     return !error;
 }
 
-} // namespace UVE::Pack
+} // namespace AE::Pack

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 UniVex Studios. All Rights Reserved.
-"""Packages UniVex Hub into its platform installer:
+# Copyright (c) 2026 Westward Studio. All Rights Reserved.
+"""Packages Afterlight Hub into its platform installer:
 
-  * Linux: self-extracting `UniVexHubSetup-<version>-linux` executable + optional `.deb` package.
-  * Windows: Inno Setup wizard `UniVexHubSetup-<version>-windows.exe` (via ISCC.exe).
+  * Linux: self-extracting `AfterlightHubSetup-<version>-linux` executable + optional `.deb` package.
+  * Windows: Inno Setup wizard `AfterlightHubSetup-<version>-windows.exe` (via ISCC.exe).
 
 Writes a `<installer>.sha256` checksum file beside every produced artifact.
 """
@@ -23,15 +23,15 @@ import tempfile
 from pathlib import Path
 
 HUB_TAG_PREFIX = "hub-"
-INSTALLER_PREFIX = "UniVexHubSetup-"
-HUB_STEM = "uve_hub"
-SETUP_STEM = "uve_hub_setup"
+INSTALLER_PREFIX = "AfterlightHubSetup-"
+HUB_STEM = "ae_hub"
+SETUP_STEM = "ae_hub_setup"
 PRISM_ASSETS_DIRECTORY = "prism_assets"
 PROJECT_TEMPLATES_DIRECTORY = "project_templates"
 HUB_DIRECTORIES = (PRISM_ASSETS_DIRECTORY, PROJECT_TEMPLATES_DIRECTORY)
 FEED_FILE = "engine_feed.json"
 ICONS_DIRECTORY = "icons"
-WINDOWS_ICON_FILE = "univex-logo.ico"
+WINDOWS_ICON_FILE = "ae-logo.ico"
 LINUX_LIB_DIRECTORY = "lib"
 CHECKSUM_SUFFIX = ".sha256"
 BETA_TAG_SUFFIX = "-beta"
@@ -39,22 +39,22 @@ BETA_TAG_SUFFIX = "-beta"
 PAYLOAD_MAGIC = b"UVXSETUP"
 SIZE_FORMAT = "<Q"
 
-HUB_DISPLAY_NAME = "UniVex Hub"
-HUB_DESCRIPTION = "Create, open and manage UniVex projects and engine versions"
-HUB_INSTALL_FOLDER = "UniVex Hub"
-PUBLISHER = "UniVex Studios"
-PROJECT_EXTENSION = ".uvproject"
-PROJECT_PROGRAM_ID = "UniVex.Project"
-PROJECT_TYPE_NAME = "UniVex Project"
+HUB_DISPLAY_NAME = "Afterlight Hub"
+HUB_DESCRIPTION = "Create, open and manage AfterlightEngine projects and engine versions"
+HUB_INSTALL_FOLDER = "Afterlight Hub"
+PUBLISHER = "Westward Studio"
+PROJECT_EXTENSION = ".aeproject"
+PROJECT_PROGRAM_ID = "AfterlightEngine.Project"
+PROJECT_TYPE_NAME = "AfterlightEngine Project"
 WINDOWS_APP_ID = "{{7B3F4C8E-2D9A-4E6B-9A15-8C6E2F5A1D3B}"
 
-ISCC_ENVIRONMENT = "UVE_ISCC"
+ISCC_ENVIRONMENT = "AE_ISCC"
 ISCC_NAMES = ("ISCC.exe", "iscc")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BRAND_DIR = REPO_ROOT / "assets" / "brand"
 BRAND_PNG_DIRECTORY = "png"
-WINDOWS_INSTALLER_SCRIPT = REPO_ROOT / "assets" / "windows" / "UniVexHub.iss"
+WINDOWS_INSTALLER_SCRIPT = REPO_ROOT / "assets" / "windows" / "AfterlightHub.iss"
 
 EXECUTABLE_SUFFIX = {
     "linux": "",
@@ -115,13 +115,13 @@ LINUX_SYSTEM_LIB_PREFIXES = (
     "libz.so",
 )
 
-DEB_PACKAGE_NAME = "univex-hub"
-DEB_INSTALL_ROOT = "opt/univex-hub"
+DEB_PACKAGE_NAME = "ae-hub"
+DEB_INSTALL_ROOT = "opt/ae-hub"
 DEB_ARCHITECTURE = "amd64"
-DEB_MAINTAINER = "UniVex Studios <support@univexstudios.com>"
-DEB_MIME_TYPE = "application/x-univex-project"
-DEB_ICON_NAME = "univex-hub"
-DEB_MIME_ICON_NAME = "application-x-univex-project"
+DEB_MAINTAINER = "Westward Studio <support@aestudios.com>"
+DEB_MIME_TYPE = "application/x-ae-project"
+DEB_ICON_NAME = "ae-hub"
+DEB_MIME_ICON_NAME = "application-x-ae-project"
 DEB_ICON_SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 
 
@@ -411,7 +411,7 @@ def build_installer(
 
 
 def deb_installer_name(version: str, architecture: str = DEB_ARCHITECTURE) -> str:
-    return f"UniVexHub-{display_version(version)}-linux-{architecture}.deb"
+    return f"AfterlightHub-{display_version(version)}-linux-{architecture}.deb"
 
 
 def deb_package_version(version: str) -> str:
@@ -450,7 +450,7 @@ def build_linux_deb(bin_dir: Path, version: str, output: Path, architecture: str
             f"Name={HUB_DISPLAY_NAME}\n"
             f"Comment={HUB_DESCRIPTION}\n"
             "Version=1.5\n"
-            f"X-UniVex-Version={display_ver}\n"
+            f"X-AfterlightEngine-Version={display_ver}\n"
             f"Exec=/{DEB_INSTALL_ROOT}/{HUB_STEM} %f\n"
             f"Path=/{DEB_INSTALL_ROOT}\n"
             f"Icon={DEB_ICON_NAME}\n"
@@ -459,7 +459,7 @@ def build_linux_deb(bin_dir: Path, version: str, output: Path, architecture: str
             "Terminal=false\n"
             "Categories=Development;IDE;\n"
         )
-        desktop_file = apps_dir / "univex-hub.desktop"
+        desktop_file = apps_dir / "ae-hub.desktop"
         desktop_file.write_text(desktop_entry, encoding="utf-8")
         desktop_file.chmod(FILE_MODE)
 
@@ -475,12 +475,12 @@ def build_linux_deb(bin_dir: Path, version: str, output: Path, architecture: str
             "  </mime-type>\n"
             "</mime-info>\n"
         )
-        mime_file = mime_dir / "univex-project.xml"
+        mime_file = mime_dir / "ae-project.xml"
         mime_file.write_text(mime_xml, encoding="utf-8")
         mime_file.chmod(FILE_MODE)
 
         for size in DEB_ICON_SIZES:
-            src_png = BRAND_DIR / BRAND_PNG_DIRECTORY / f"univex-logo-{size}.png"
+            src_png = BRAND_DIR / BRAND_PNG_DIRECTORY / f"ae-logo-{size}.png"
             if not src_png.is_file():
                 continue
             for ctx, icon_stem in (("apps", DEB_ICON_NAME), ("mimetypes", DEB_MIME_ICON_NAME)):
@@ -530,7 +530,7 @@ def build_linux_deb(bin_dir: Path, version: str, output: Path, architecture: str
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--bin", required=True, type=Path, help="Build output directory containing uve_hub")
+    parser.add_argument("--bin", required=True, type=Path, help="Build output directory containing ae_hub")
     parser.add_argument("--target", required=True, choices=sorted(EXECUTABLE_SUFFIX))
     parser.add_argument("--tag", required=True, help="Hub release tag, e.g. hub-v0.1.1")
     parser.add_argument("--output", required=True, type=Path)

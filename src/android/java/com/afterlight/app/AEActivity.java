@@ -1,6 +1,6 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
-package com.univex.app;
+package com.afterlight.app;
 
 import android.Manifest;
 import android.app.NativeActivity;
@@ -47,7 +47,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * The NativeActivity every UniVex app runs in, made full screen: the status and navigation bars are
+ * The NativeActivity every AfterlightEngine app runs in, made full screen: the status and navigation bars are
  * hidden (a swipe from the edge shows them for a moment) and the surface reaches edge-to-edge under
  * display cutouts. Display cutout insets and soft-keyboard insets are tracked separately in surface
  * pixels so the 3D viewport and backgrounds can fill 100% edge-to-edge under camera punch-holes.
@@ -59,7 +59,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * picker for native code (pickFile, pickFiles, pickFolder, takePickedFile, takePickedPaths), and
  * bridges the system clipboard.
  */
-public class UniVexActivity extends NativeActivity {
+public class AEActivity extends NativeActivity {
     private static final int PICK_FILE_REQUEST = 0x5576;
     private static final int STORAGE_PERMISSION_REQUEST = 0x5577;
     private static final int PICK_FILES_REQUEST = 0x5578;
@@ -75,7 +75,7 @@ public class UniVexActivity extends NativeActivity {
     private static final int MAX_FOLDER_IMPORT_DEPTH = 16;
     private static final int MAX_FOLDER_IMPORT_FILES = 4096;
 
-    // The last single pick (Hub .uvpackage): null while running, "" when cancelled,
+    // The last single pick (Hub .aepackage): null while running, "" when cancelled,
     // "error:<reason>" on failure, else the copied file path in cache.
     private volatile String pickedFile;
     private volatile boolean picking;
@@ -440,7 +440,7 @@ public class UniVexActivity extends NativeActivity {
         return builder.toString();
     }
 
-    /** Returns a .uvproject path passed via Intent extra "project" once, then clears it. */
+    /** Returns a .aeproject path passed via Intent extra "project" once, then clears it. */
     public String takeLaunchProject() {
         String result = launchProject;
         launchProject = null;
@@ -559,7 +559,7 @@ public class UniVexActivity extends NativeActivity {
             try {
                 ClipboardManager manager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 if (manager != null) {
-                    manager.setPrimaryClip(ClipData.newPlainText("UniVex", value));
+                    manager.setPrimaryClip(ClipData.newPlainText("AfterlightEngine", value));
                 }
             } catch (RuntimeException ignored) {
                 // Background clipboard restrictions on Android 10+ are non-fatal.

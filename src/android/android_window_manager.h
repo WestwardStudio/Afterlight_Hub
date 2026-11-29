@@ -1,13 +1,13 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
 #include <cstdint>
 #include <memory>
 
-namespace UVE::Window {
+namespace AE::Window {
 
-/// Standalone Android EGL / OpenGL ES 3 surface manager for UniVex Hub.
+/// Standalone Android EGL / OpenGL ES 3 surface manager for Afterlight Hub.
 /// Handles fallback EGL config selection, 1x1 pbuffer idle surface during detach,
 /// surface reattachment on APP_CMD_INIT_WINDOW, and VSync swap interval.
 class AndroidWindowManager final {
@@ -36,4 +36,4 @@ private:
     std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace UVE::Window
+} // namespace AE::Window

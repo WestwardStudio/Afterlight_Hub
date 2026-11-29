@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -8,7 +8,7 @@
 #include "prism/Icons.h"
 #include "prism/Widget.h"
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 
 /// One full-width selectable row (a sidebar page, a list choice): icon and label left-aligned, a
 /// filled background on hover, and an accent bar along the left edge while it is the active one.
@@ -47,7 +47,7 @@ private:
     bool m_compact = false;
 };
 
-/// The UniVex mark at a fixed size, from the brand image the host loads into PRISM. Without that
+/// The AfterlightEngine mark at a fixed size, from the brand image the host loads into PRISM. Without that
 /// image (assets missing) it shows a plain accent disc of the same size.
 class BrandMark final : public prism::Widget {
 public:
@@ -60,4 +60,4 @@ private:
     float m_size;
 };
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI

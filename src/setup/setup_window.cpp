@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "setup_window.h"
 
@@ -14,7 +14,7 @@
 #include "tar_gz_archive.h"
 #include "prism/Theme.h"
 
-namespace UVE::Setup {
+namespace AE::Setup {
 namespace {
 
 inline constexpr float kRailWidth = 248.0F;
@@ -40,7 +40,7 @@ inline constexpr std::array<std::string_view, kSetupStepCount> kUninstallStepNam
 /// Space between a step's number and its name.
 inline constexpr std::string_view kStepNumberSeparator = "  ";
 /// Temporary copy of the payload while it is unpacked.
-inline constexpr std::string_view kPayloadScratchPrefix = "univex-hub-setup-";
+inline constexpr std::string_view kPayloadScratchPrefix = "ae-hub-setup-";
 
 [[nodiscard]] prism::Ref<prism::Label> Heading(const std::string& text) {
     return prism::make<prism::Label>(text, prism::FontRole::Semibold);
@@ -54,15 +54,15 @@ inline constexpr std::string_view kPayloadScratchPrefix = "univex-hub-setup-";
 
 [[nodiscard]] std::string StageText(const SetupJob::Stage stage, const SetupMode mode) {
     if (mode == SetupMode::Uninstall) {
-        return "Removing UniVex Hub...";
+        return "Removing Afterlight Hub...";
     }
     switch (stage) {
     case SetupJob::Stage::Unpacking:
-        return "Unpacking UniVex Hub...";
+        return "Unpacking Afterlight Hub...";
     case SetupJob::Stage::Installing:
         return "Putting the files in place...";
     case SetupJob::Stage::Registering:
-        return "Adding UniVex Hub to your applications...";
+        return "Adding Afterlight Hub to your applications...";
     case SetupJob::Stage::Finished:
         return "Finishing...";
     }
@@ -190,7 +190,7 @@ prism::Ref<prism::Widget> SetupWindow::BuildRail() {
     rail->add(prism::make<prism::Spacer>(0.0F, kBrandTopSpace));
     rail->add(prism::make<LauncherUI::BrandMark>(kLogoSize), prism::Slot{0.0F, {}, prism::HAlign::Center});
     auto name = prism::vbox(kBrandLineSpacing);
-    auto product = prism::make<prism::Label>("UniVex Hub", prism::FontRole::Semibold);
+    auto product = prism::make<prism::Label>("Afterlight Hub", prism::FontRole::Semibold);
     product->setAlign(prism::HAlign::Center);
     name->add(product, prism::Slot{0.0F, {}, prism::HAlign::Fill});
     auto version = prism::make<prism::Label>("Hub " + m_context.version, prism::FontRole::Small);
@@ -225,16 +225,16 @@ prism::Ref<prism::Widget> SetupWindow::BuildWelcomePage() {
     auto page = prism::vbox(kSectionSpacing);
     page->setPadding(prism::Margin(kPagePadding));
     if (m_context.mode == SetupMode::Uninstall) {
-        page->add(Heading("Remove UniVex Hub"));
-        page->add(Paragraph("UniVex Hub will be removed from " + m_context.installDirectory.string() + "."));
+        page->add(Heading("Remove Afterlight Hub"));
+        page->add(Paragraph("Afterlight Hub will be removed from " + m_context.installDirectory.string() + "."));
         page->add(Paragraph("Your projects, your project list and the engines you downloaded stay."));
         return page;
     }
-    page->add(Heading(m_existingInstall ? "Update UniVex Hub" : "Install UniVex Hub"));
+    page->add(Heading(m_existingInstall ? "Update Afterlight Hub" : "Install Afterlight Hub"));
     page->add(Paragraph("The Hub creates and opens your projects and downloads the engine versions they use."));
     page->add(prism::make<prism::Spacer>(0.0F, kControlSpacing));
     page->add(prism::make<prism::Label>("What is included", prism::FontRole::Medium));
-    for (const std::string& item : {"UniVex Hub " + m_context.version, std::string("The project templates"),
+    for (const std::string& item : {"Afterlight Hub " + m_context.version, std::string("The project templates"),
                                     std::string("Engines are downloaded from the Hub when you need them")}) {
         auto line = prism::make<prism::Label>(item);
         line->setPadding(prism::Margin(kListIndent, 0.0F, 0.0F, 0.0F));
@@ -257,7 +257,7 @@ prism::Ref<prism::Widget> SetupWindow::BuildWelcomePage() {
 prism::Ref<prism::Widget> SetupWindow::BuildLocationPage() {
     auto page = prism::vbox(kSectionSpacing);
     page->setPadding(prism::Margin(kPagePadding));
-    page->add(Heading("Where should UniVex Hub go?"));
+    page->add(Heading("Where should Afterlight Hub go?"));
     page->add(Paragraph("The default folder is yours alone. Projects are saved wherever you choose later."));
 
     auto row = prism::hbox(kControlSpacing);
@@ -266,7 +266,7 @@ prism::Ref<prism::Widget> SetupWindow::BuildLocationPage() {
     row->add(m_location, prism::Slot{1.0F});
     auto browse = prism::make<prism::Button>("Browse", prism::Icon::FolderOpen);
     browse->onClick = [this] {
-        LauncherUI::ShowFolderPicker("Install UniVex Hub in", std::filesystem::path(m_location->text()).parent_path(),
+        LauncherUI::ShowFolderPicker("Install Afterlight Hub in", std::filesystem::path(m_location->text()).parent_path(),
                                         [this](const std::filesystem::path& chosen) {
                                             m_location->setText((chosen / Online::kHubInstallFolderName).string());
                                         });
@@ -275,9 +275,9 @@ prism::Ref<prism::Widget> SetupWindow::BuildLocationPage() {
     page->add(row);
 
 #if defined(_WIN32)
-    m_addToApplications = prism::make<prism::CheckBox>("Add UniVex Hub to the Start menu", true);
+    m_addToApplications = prism::make<prism::CheckBox>("Add Afterlight Hub to the Start menu", true);
 #else
-    m_addToApplications = prism::make<prism::CheckBox>("Add UniVex Hub to the applications menu", true);
+    m_addToApplications = prism::make<prism::CheckBox>("Add Afterlight Hub to the applications menu", true);
 #endif
     page->add(m_addToApplications, prism::Slot{0.0F, {}, prism::HAlign::Left});
     if (m_context.payload.has_value()) {
@@ -337,7 +337,7 @@ void SetupWindow::RefreshActions() {
     case SetupStep::Installing:
         break;
     case SetupStep::Done:
-        m_next->setText(install && m_outcome.has_value() && m_outcome->succeeded ? "Open UniVex Hub" : "Close");
+        m_next->setText(install && m_outcome.has_value() && m_outcome->succeeded ? "Open Afterlight Hub" : "Close");
         m_next->setEnabled(true);
         break;
     }
@@ -373,10 +373,10 @@ void SetupWindow::Tick() {
     m_job.reset();
     const bool install = m_context.mode == SetupMode::Install;
     if (m_outcome->succeeded) {
-        m_doneHeading->setText(install ? "UniVex Hub is ready" : "UniVex Hub was removed");
+        m_doneHeading->setText(install ? "Afterlight Hub is ready" : "Afterlight Hub was removed");
         m_doneMessage->setText(m_outcome->message);
     } else {
-        m_doneHeading->setText(install ? "UniVex Hub was not installed" : "UniVex Hub was not removed");
+        m_doneHeading->setText(install ? "Afterlight Hub was not installed" : "Afterlight Hub was not removed");
         m_doneMessage->setText(m_outcome->message);
         m_doneMessage->setColor(&prism::Theme::error);
     }
@@ -388,4 +388,4 @@ void SetupWindow::LaunchHub() {
         {Online::HubExecutableIn(m_context.installDirectory), {}, m_context.installDirectory}));
 }
 
-} // namespace UVE::Setup
+} // namespace AE::Setup

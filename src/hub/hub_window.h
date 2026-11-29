@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -24,13 +24,13 @@
 #include "prism/Layouts.h"
 #include "prism/TextInput.h"
 
-namespace UVE::Hub {
+namespace AE::Hub {
 
 using LauncherUI::NavItem;
 
-inline constexpr std::string_view kHubWindowTitle = "UniVex Hub";
+inline constexpr std::string_view kHubWindowTitle = "Afterlight Hub";
 /// The Hub's log, beside the project registry.
-inline constexpr std::string_view kHubLogFileName = "uve_hub.log";
+inline constexpr std::string_view kHubLogFileName = "ae_hub.log";
 
 /// Where the Hub keeps its state and which engine it launches.
 struct HubContext final {
@@ -166,4 +166,4 @@ private:
     prism::Ref<prism::TextInput> m_settingsRecentLimit;
 };
 
-} // namespace UVE::Hub
+} // namespace AE::Hub

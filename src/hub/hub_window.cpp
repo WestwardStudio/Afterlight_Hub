@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "hub_window.h"
 
@@ -24,7 +24,7 @@
 #include "prism/Icons.h"
 #include "prism/Theme.h"
 
-namespace UVE::Hub {
+namespace AE::Hub {
 
 using LauncherUI::ShowFilePicker;
 using LauncherUI::ShowFolderPicker;
@@ -129,7 +129,7 @@ inline constexpr std::array<SortChoice, 2U> kSortChoices{{
 
 } // namespace
 
-/// Branded UniVex Hub startup splash using the real `univex_logo.png` mark (`prism::drawBrandMark`),
+/// Branded Afterlight Hub startup splash using the real `ae_logo.png` mark (`prism::drawBrandMark`),
 /// version label, live startup step text, sleek progress bar, and smooth fade-out.
 class HubWindow::HubLoadingOverlay final : public prism::Widget {
 public:
@@ -190,7 +190,7 @@ public:
         }
 
         float y = mark.bottom() + (compact ? 14.0F : 18.0F);
-        c.textIn(*t.semibold, prism::Rect{r.x + 24.0F, y, r.w - 48.0F, 24.0F}, "UniVex Hub",
+        c.textIn(*t.semibold, prism::Rect{r.x + 24.0F, y, r.w - 48.0F, 24.0F}, "Afterlight Hub",
                  t.textBright.alpha(a), prism::HAlign::Center);
         y += 22.0F;
         c.textIn(*t.small, prism::Rect{r.x + 24.0F, y, r.w - 48.0F, 18.0F}, m_version,
@@ -212,7 +212,7 @@ public:
 private:
     bool m_compact = false;
     std::string m_version;
-    std::string m_step = "Starting UniVex Hub...";
+    std::string m_step = "Starting Afterlight Hub...";
     float m_targetProgress = 0.12F;
     float m_shownProgress = 0.08F;
     float m_alpha = 1.0F;
@@ -277,7 +277,7 @@ prism::Ref<NavItem> HubWindow::MakeNavItem(const std::string& label, const prism
 prism::Ref<prism::Widget> HubWindow::BuildBrandHeader() {
     const bool compact = m_context.compactLayout;
     auto names = prism::vbox(kBrandLineSpacing);
-    names->add(prism::make<prism::Label>("UniVex Hub", prism::FontRole::Semibold));
+    names->add(prism::make<prism::Label>("Afterlight Hub", prism::FontRole::Semibold));
     auto version = prism::make<prism::Label>(
         (compact ? "v" : "Hub ") + Online::FormatDisplayVersion(Online::kHubVersion), prism::FontRole::Small);
     version->setColor(&prism::Theme::textDim);
@@ -329,7 +329,7 @@ prism::Ref<prism::Widget> HubWindow::BuildTopNav() {
     brand->setPadding(prism::Margin(kCompactPagePadding, 8.0F, kCompactPagePadding, 4.0F));
     brand->add(prism::make<LauncherUI::BrandMark>(kCompactBrandMarkSize),
                prism::Slot{0.0F, {}, prism::HAlign::Left, prism::VAlign::Center});
-    brand->add(prism::make<prism::Label>("UniVex Hub", prism::FontRole::Semibold),
+    brand->add(prism::make<prism::Label>("Afterlight Hub", prism::FontRole::Semibold),
                prism::Slot{1.0F, {}, prism::HAlign::Left, prism::VAlign::Center});
     auto version = prism::make<prism::Label>("v" + Online::FormatDisplayVersion(Online::kHubVersion),
                                              prism::FontRole::Small);
@@ -397,7 +397,7 @@ prism::Ref<prism::Widget> HubWindow::BuildProjectsPage() {
     page->add(m_search);
 
     auto openRow = prism::hbox(kControlSpacing);
-    m_openPath = prism::make<prism::TextInput>("", "Path to a .uvproject file");
+    m_openPath = prism::make<prism::TextInput>("", "Path to a .aeproject file");
     m_openPath->onCommit = [this](const std::string& path) { OpenProject(path); };
     openRow->add(m_openPath, prism::Slot{1.0F});
     auto open = prism::make<prism::Button>("Open", prism::Icon::Open);
@@ -405,7 +405,7 @@ prism::Ref<prism::Widget> HubWindow::BuildProjectsPage() {
     openRow->add(open);
     auto browse = prism::make<prism::Button>(m_context.compactLayout ? "Folder" : "Open project folder",
                                              prism::Icon::FolderOpen);
-    browse->setTooltip("Browse for a project folder or .uvproject file");
+    browse->setTooltip("Browse for a project folder or .aeproject file");
     browse->onClick = [this] {
         LauncherUI::ShowProjectPicker("Open a project or folder", m_settings.defaultProjectLocation,
                                       [this](const std::filesystem::path& target) { OpenProjectFolder(target); });
@@ -619,7 +619,7 @@ void HubWindow::RefreshProjectList() {
         Pack::BuildProjectList(m_registry.Entries(), m_search->text(), m_sort, Core::Version{});
     if (rows.empty()) {
         auto empty = prism::make<prism::Label>(m_registry.Entries().empty()
-                                                   ? "No projects yet. Create one, or open a .uvproject file."
+                                                   ? "No projects yet. Create one, or open a .aeproject file."
                                                    : "No project matches the search.");
         empty->setColor(&prism::Theme::textDim);
         m_projectRows->add(empty);
@@ -815,7 +815,7 @@ void HubWindow::OpenProjectFolder(const std::filesystem::path& folder) {
 #if defined(__ANDROID__)
     if (!LauncherUI::HasStorageAccess()) {
         const std::string norm = folder.lexically_normal().generic_string();
-        const char* const appExt = std::getenv("UNIVEX_ANDROID_APP_EXT_DOCS");
+        const char* const appExt = std::getenv("AE_ANDROID_APP_EXT_DOCS");
         const bool inAppExt = appExt != nullptr && appExt[0] != '\0' && norm.starts_with(appExt);
         const Platform::ApplicationUserDataDirectoryResult home = Platform::ResolveUserHomeDirectory();
         const bool inAppPrivate = home.success && norm.starts_with(home.directory.lexically_normal().generic_string());
@@ -1232,4 +1232,4 @@ void HubWindow::Tick() {
     }
 }
 
-} // namespace UVE::Hub
+} // namespace AE::Hub

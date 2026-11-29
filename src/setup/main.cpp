@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include <algorithm>
 #include <array>
@@ -30,17 +30,17 @@
 
 namespace {
 
-inline constexpr std::string_view kSetupTitle = "UniVex Hub Setup";
-inline constexpr std::string_view kUninstallTitle = "Remove UniVex Hub";
+inline constexpr std::string_view kSetupTitle = "Afterlight Hub Setup";
+inline constexpr std::string_view kUninstallTitle = "Remove Afterlight Hub";
 inline constexpr std::uint32_t kSetupWidth = 820U;
 inline constexpr std::uint32_t kSetupHeight = 520U;
-inline constexpr std::string_view kSetupLogFileName = "univex-hub-setup.log";
+inline constexpr std::string_view kSetupLogFileName = "ae-hub-setup.log";
 inline constexpr int kInvalidCommandLineExitCode = 2;
 inline constexpr int kSetupFailedExitCode = 1;
 /// How often a silent run checks on the installation.
 inline constexpr std::chrono::milliseconds kSilentPollInterval{50};
 /// Temporary folder holding the interface assets unpacked from the payload.
-inline constexpr std::string_view kInterfaceScratchPrefix = "univex-hub-setup-ui-";
+inline constexpr std::string_view kInterfaceScratchPrefix = "ae-hub-setup-ui-";
 /// Inside that scratch folder: the payload's copy and the folder its interface assets unpack into.
 inline constexpr std::string_view kPayloadArchiveStem = "payload";
 inline constexpr std::string_view kInterfaceUnpackDirectoryName = "ui";
@@ -60,12 +60,12 @@ inline constexpr std::string_view kRelocatedOption = "--relocated";
 
 struct StepChoice final {
     std::string_view word;
-    UVE::Setup::SetupStep step;
+    AE::Setup::SetupStep step;
 };
 inline constexpr std::array<StepChoice, 3U> kStepChoices{{
-    {"welcome", UVE::Setup::SetupStep::Welcome},
-    {"location", UVE::Setup::SetupStep::Location},
-    {"done", UVE::Setup::SetupStep::Done},
+    {"welcome", AE::Setup::SetupStep::Welcome},
+    {"location", AE::Setup::SetupStep::Location},
+    {"done", AE::Setup::SetupStep::Done},
 }};
 
 struct SetupOptions final {
@@ -75,7 +75,7 @@ struct SetupOptions final {
     bool uninstall = false;
     bool addToApplications = true;
     bool relocated = false;
-    UVE::Setup::SetupStep step = UVE::Setup::SetupStep::Welcome;
+    AE::Setup::SetupStep step = AE::Setup::SetupStep::Welcome;
     std::optional<int> frameLimit;
     std::filesystem::path screenshot;
     std::optional<std::string> error;
@@ -152,7 +152,7 @@ struct SetupOptions final {
     }
     std::vector<std::string> arguments(argv + 1, argv + argc);
     arguments.emplace_back(kRelocatedOption);
-    if (!UVE::Platform::LaunchDetachedProcess({copy, arguments, {}}).launched) {
+    if (!AE::Platform::LaunchDetachedProcess({copy, arguments, {}}).launched) {
         return false;
     }
     // The temporary copy cleans itself up at the next restart.
@@ -163,32 +163,32 @@ struct SetupOptions final {
 
 /// A single-file setup has no PRISM assets beside it; they travel in the payload. This unpacks just
 /// those into `scratch` and returns their folder, or empty when the payload has none.
-[[nodiscard]] std::filesystem::path UnpackInterfaceAssets(const UVE::Setup::SetupContext& context,
+[[nodiscard]] std::filesystem::path UnpackInterfaceAssets(const AE::Setup::SetupContext& context,
                                                              const std::filesystem::path& scratch) {
     if (scratch.empty()) {
         return {};
     }
     const std::filesystem::path unpacked = scratch / kInterfaceUnpackDirectoryName;
     const std::filesystem::path archive =
-        scratch / (std::string(kPayloadArchiveStem) + std::string(UVE::Online::kTarGzFileExtension));
+        scratch / (std::string(kPayloadArchiveStem) + std::string(AE::Online::kTarGzFileExtension));
     std::error_code error;
     std::filesystem::create_directories(unpacked, error);
     if (error || !context.payload.has_value() ||
-        !UVE::Online::ExtractSetupPayload(context.setupExecutable, *context.payload, archive)) {
+        !AE::Online::ExtractSetupPayload(context.setupExecutable, *context.payload, archive)) {
         return {};
     }
-    UVE::Online::ArchiveLimits limits;
+    AE::Online::ArchiveLimits limits;
     limits.include = [](const std::filesystem::path& path) {
-        return !path.empty() && *path.begin() == UVE::LauncherUI::kPrismAssetsDirectoryName;
+        return !path.empty() && *path.begin() == AE::LauncherUI::kPrismAssetsDirectoryName;
     };
-    const bool extracted = UVE::Online::ExtractTarGz(archive, unpacked, limits).extracted;
+    const bool extracted = AE::Online::ExtractTarGz(archive, unpacked, limits).extracted;
     std::filesystem::remove(archive, error);
-    return extracted ? unpacked / UVE::LauncherUI::kPrismAssetsDirectoryName : std::filesystem::path{};
+    return extracted ? unpacked / AE::LauncherUI::kPrismAssetsDirectoryName : std::filesystem::path{};
 }
 
 } // namespace
 
-/// UniVex Hub's installer. With a payload appended (see Engine/Tools/make_hub_installer.py) it
+/// Afterlight Hub's installer. With a payload appended (see Engine/Tools/make_hub_installer.py) it
 /// installs or updates the Hub and its engine for the current user; `--uninstall` removes it again.
 /// `--silent` works without a window; `--install-dir <dir>` chooses the folder;
 /// `--no-applications-entry` skips the applications menu; `--entries-root <dir>` writes that entry
@@ -196,29 +196,29 @@ struct SetupOptions final {
 int main(const int argc, char** argv) {
     const SetupOptions options = ParseOptions(argc, argv);
     if (options.error.has_value() || options.silent) {
-        UVE::Platform::AttachParentConsoleForCli();
+        AE::Platform::AttachParentConsoleForCli();
     }
     if (options.error.has_value()) {
-        std::cerr << "uve_hub_setup: " << *options.error << '\n';
+        std::cerr << "ae_hub_setup: " << *options.error << '\n';
         return kInvalidCommandLineExitCode;
     }
-    const std::filesystem::path self = UVE::Platform::CurrentExecutablePath();
+    const std::filesystem::path self = AE::Platform::CurrentExecutablePath();
     std::error_code error;
     const std::filesystem::path selfDirectory =
         self.empty() ? std::filesystem::absolute(std::filesystem::path(argv[0]), error).parent_path() : self.parent_path();
 
-    UVE::Setup::SetupContext context;
-    context.mode = options.uninstall ? UVE::Setup::SetupMode::Uninstall : UVE::Setup::SetupMode::Install;
+    AE::Setup::SetupContext context;
+    context.mode = options.uninstall ? AE::Setup::SetupMode::Uninstall : AE::Setup::SetupMode::Install;
     context.setupExecutable = self;
-    context.payload = self.empty() ? std::nullopt : UVE::Online::LocateSetupPayload(self);
+    context.payload = self.empty() ? std::nullopt : AE::Online::LocateSetupPayload(self);
     context.entriesRoot = options.entriesRoot;
-    context.version = UVE::Online::FormatDisplayVersion(UVE::Online::kHubVersion);
+    context.version = AE::Online::FormatDisplayVersion(AE::Online::kHubVersion);
     if (!options.installDirectory.empty()) {
         context.installDirectory = std::filesystem::absolute(options.installDirectory, error);
     } else if (options.uninstall) {
         // The uninstaller lives inside the installation it removes.
         context.installDirectory = selfDirectory;
-    } else if (const std::optional<std::filesystem::path> fallback = UVE::Online::DefaultHubInstallDirectory()) {
+    } else if (const std::optional<std::filesystem::path> fallback = AE::Online::DefaultHubInstallDirectory()) {
         context.installDirectory = *fallback;
     }
 
@@ -231,23 +231,23 @@ int main(const int argc, char** argv) {
 #endif
 
     if (options.silent) {
-        UVE::Setup::SetupJob job(context, options.addToApplications);
+        AE::Setup::SetupJob job(context, options.addToApplications);
         while (!job.IsFinished()) {
             std::this_thread::sleep_for(kSilentPollInterval);
         }
-        const UVE::Online::HubSetupResult result = job.Result();
-        (result.succeeded ? std::cout : std::cerr) << "uve_hub_setup: " << result.message << '\n';
+        const AE::Online::HubSetupResult result = job.Result();
+        (result.succeeded ? std::cout : std::cerr) << "ae_hub_setup: " << result.message << '\n';
         return result.succeeded ? 0 : kSetupFailedExitCode;
     }
 
-    UVE::LauncherUI::LauncherWindowDesc window;
+    AE::LauncherUI::LauncherWindowDesc window;
     window.title = std::string(options.uninstall ? kUninstallTitle : kSetupTitle);
     window.width = kSetupWidth;
     window.height = kSetupHeight;
     // Assets beside the program (a development build, or the uninstaller inside an installation)
     // are used as they are; a downloaded setup unpacks its own.
-    window.prismAssetsDirectory = selfDirectory / UVE::LauncherUI::kPrismAssetsDirectoryName;
-    const std::filesystem::path scratch = UVE::LauncherUI::UniqueTemporaryPath(kInterfaceScratchPrefix, {});
+    window.prismAssetsDirectory = selfDirectory / AE::LauncherUI::kPrismAssetsDirectoryName;
+    const std::filesystem::path scratch = AE::LauncherUI::UniqueTemporaryPath(kInterfaceScratchPrefix, {});
     if (!std::filesystem::is_directory(window.prismAssetsDirectory, error)) {
         window.prismAssetsDirectory = UnpackInterfaceAssets(context, scratch);
     }
@@ -256,8 +256,8 @@ int main(const int argc, char** argv) {
     window.frameLimit = options.frameLimit;
     window.screenshot = options.screenshot;
 
-    UVE::Setup::SetupWindow setup(std::move(context));
-    const int exitCode = UVE::LauncherUI::RunLauncherWindow(
+    AE::Setup::SetupWindow setup(std::move(context));
+    const int exitCode = AE::LauncherUI::RunLauncherWindow(
         window,
         [&setup, &options] {
             prism::Ref<prism::Widget> root = setup.Build();

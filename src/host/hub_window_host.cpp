@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "hub_window_host.h"
 
@@ -17,7 +17,7 @@
 #include <GLFW/glfw3.h>
 #endif
 
-namespace UVE::Host {
+namespace AE::Host {
 namespace {
 
 #if !defined(__ANDROID__)
@@ -28,7 +28,7 @@ void GlfwErrorCallback(const int errorCode, const char* const description) {
     if (g_suppressGlfwErrors) {
         return;
     }
-    UVE_ERROR("HubWindowHost: GLFW error {}: {}", errorCode,
+    AE_ERROR("HubWindowHost: GLFW error {}: {}", errorCode,
               description != nullptr ? description : "(no description)");
 }
 #endif
@@ -69,7 +69,7 @@ bool HubWindowHost::Initialize() {
 #if defined(__ANDROID__)
     m_impl->androidWindow = std::make_unique<Window::AndroidWindowManager>(m_impl->config.nativeSurface, true);
     if (!m_impl->androidWindow->IsValid()) {
-        UVE_ERROR("HubWindowHost: failed to initialize Android EGL/GLES3 window");
+        AE_ERROR("HubWindowHost: failed to initialize Android EGL/GLES3 window");
         m_impl->androidWindow.reset();
         return false;
     }
@@ -79,7 +79,7 @@ bool HubWindowHost::Initialize() {
     if (g_glfwRefCount == 0) {
         glfwSetErrorCallback(&GlfwErrorCallback);
         if (glfwInit() != GLFW_TRUE) {
-            UVE_FATAL("HubWindowHost: glfwInit() failed");
+            AE_FATAL("HubWindowHost: glfwInit() failed");
             return false;
         }
     }
@@ -119,7 +119,7 @@ bool HubWindowHost::Initialize() {
     g_suppressGlfwErrors = false;
 
     if (m_impl->window == nullptr) {
-        UVE_ERROR("HubWindowHost: glfwCreateWindow() failed");
+        AE_ERROR("HubWindowHost: glfwCreateWindow() failed");
         Shutdown();
         return false;
     }
@@ -218,4 +218,4 @@ void HubWindowHost::EndFrame() {
 #endif
 }
 
-} // namespace UVE::Host
+} // namespace AE::Host

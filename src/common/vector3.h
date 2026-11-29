@@ -1,8 +1,8 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
-namespace UVE::Math {
+namespace AE::Math {
 
 struct Vector3 final {
     float x = 0.0F;
@@ -15,4 +15,4 @@ struct Vector3 final {
     [[nodiscard]] constexpr bool operator==(const Vector3&) const noexcept = default;
 };
 
-} // namespace UVE::Math
+} // namespace AE::Math

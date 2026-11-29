@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 UniVex Studios. All Rights Reserved.
-"""Installs UniVex Hub APK on a running Android emulator or device and verifies startup, resume,
-and optional in-process dlopen launch of an ABI-matching engine .uvpackage.
+# Copyright (c) 2026 Westward Studio. All Rights Reserved.
+"""Installs Afterlight Hub APK on a running Android emulator or device and verifies startup, resume,
+and optional in-process dlopen launch of an ABI-matching engine .aepackage.
 """
 
 from __future__ import annotations
@@ -15,14 +15,14 @@ import tarfile
 import time
 from pathlib import Path
 
-PACKAGE = "com.univex.hub"
-ACTIVITY = f"{PACKAGE}/com.univex.app.UniVexActivity"
-LOG_TAG = "UniVex"
-STARTED = "UVE_HUB_STARTED"
-RENDERED = "UVE_HUB_RENDERED"
-EDITOR_STARTED = "UVE_EDITOR_STARTED"
-EDITOR_RENDERED = "UVE_EDITOR_RENDERED"
-ENDED = ("UVE_HUB_FAILED", "UVE_HUB_STOPPED", "UVE_HUB_LAUNCH_FAILED", "UVE_HUB_EDITOR_FAILED", "UVE_EDITOR_FAILED")
+PACKAGE = "com.afterlight.hub"
+ACTIVITY = f"{PACKAGE}/com.afterlight.app.AEActivity"
+LOG_TAG = "AfterlightEngine"
+STARTED = "AE_HUB_STARTED"
+RENDERED = "AE_HUB_RENDERED"
+EDITOR_STARTED = "AE_EDITOR_STARTED"
+EDITOR_RENDERED = "AE_EDITOR_RENDERED"
+ENDED = ("AE_HUB_FAILED", "AE_HUB_STOPPED", "AE_HUB_LAUNCH_FAILED", "AE_HUB_EDITOR_FAILED", "AE_EDITOR_FAILED")
 DEFAULT_TIMEOUT_SECONDS = 120.0
 POLL_SECONDS = 1.0
 SETTLE_SECONDS = 5.0
@@ -43,7 +43,7 @@ def main() -> int:
     parser.add_argument("--adb", required=True)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--apk", type=Path, required=True)
-    parser.add_argument("--engine-package", type=Path, help="Optional ABI-matching .uvpackage to load via dlopen")
+    parser.add_argument("--engine-package", type=Path, help="Optional ABI-matching .aepackage to load via dlopen")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS)
     args = parser.parse_args()
     if args.timeout <= 0:
@@ -87,10 +87,10 @@ def main() -> int:
     def verify_engine_package(package: Path) -> None:
         version, (major, minor, patch, build) = _read_package_version(package)
         adb("shell", "am", "force-stop", PACKAGE)
-        remote_pkg = "/data/local/tmp/smoke_engine.uvpackage"
+        remote_pkg = "/data/local/tmp/smoke_engine.aepackage"
         adb("push", str(package.resolve()), remote_pkg)
         project_json = json.dumps({
-            "format": "uvproject",
+            "format": "aeproject",
             "schemaVersion": 1,
             "revision": 1,
             "projectId": "smoke-project",
@@ -98,39 +98,39 @@ def main() -> int:
             "engineVersion": {"major": major, "minor": minor, "patch": patch, "build": build},
             "rendererProfile": "mobile",
             "contentRoot": "Content",
-            "assetDatabasePath": ".uvassetdb",
+            "assetDatabasePath": ".aeassetdb",
             "settingsPath": "Config/project_settings.json",
-            "startupScenePath": "Content/Viewport/Viewport.uvscene",
+            "startupScenePath": "Content/Viewport/Viewport.aescene",
         })
-        eng_rel = f"files/UniVex/Engines/{version}"
+        eng_rel = f"files/AfterlightEngine/Engines/{version}"
         adb("shell", f"run-as {PACKAGE} rm -rf {eng_rel} files/smoke")
         adb("shell", f"run-as {PACKAGE} mkdir -p {eng_rel} files/smoke/Content/Viewport files/smoke/Config")
         adb("shell", f"cat {remote_pkg} | run-as {PACKAGE} tar -xzf - -C {eng_rel}")
-        adb("shell", f"run-as {PACKAGE} chmod 0555 {eng_rel}/uve_editor")
+        adb("shell", f"run-as {PACKAGE} chmod 0555 {eng_rel}/ae_editor")
         subprocess.run(
-            [args.adb, "-s", args.serial, "shell", f"run-as {PACKAGE} tee files/smoke/smoke.uvproject >/dev/null"],
+            [args.adb, "-s", args.serial, "shell", f"run-as {PACKAGE} tee files/smoke/smoke.aeproject >/dev/null"],
             input=project_json,
             text=True,
             check=True,
         )
         adb("shell", "rm", "-f", remote_pkg)
         adb("logcat", "-c")
-        project_path = f"/data/data/{PACKAGE}/files/smoke/smoke.uvproject"
+        project_path = f"/data/data/{PACKAGE}/files/smoke/smoke.aeproject"
         adb("shell", "am", "start", "-W", "-n", ACTIVITY, "--es", "project", project_path)
-        wait_for(EDITOR_STARTED, allowed_ended=("UVE_HUB_STOPPED",))
-        wait_for(EDITOR_RENDERED, allowed_ended=("UVE_HUB_STOPPED",))
+        wait_for(EDITOR_STARTED, allowed_ended=("AE_HUB_STOPPED",))
+        wait_for(EDITOR_RENDERED, allowed_ended=("AE_HUB_STOPPED",))
         time.sleep(SETTLE_SECONDS)
         if not alive():
             raise RuntimeError("the Android editor died after rendering its first frame")
         shader_logs = adb("logcat", "-d")
         try:
-            shader_logs += "\n" + adb("shell", f"run-as {PACKAGE} cat files/uve_editor.log")
+            shader_logs += "\n" + adb("shell", f"run-as {PACKAGE} cat files/ae_editor.log")
         except (subprocess.SubprocessError, OSError):
             pass
         shader_errors = [
             line.strip()
             for line in shader_logs.splitlines()
-            if "CreateShader compilation failed" in line or "CreateShaderUVE compilation failed" in line
+            if "CreateShader compilation failed" in line or "CreateShaderAE compilation failed" in line
         ]
         if shader_errors:
             sample = " | ".join(shader_errors[:5])

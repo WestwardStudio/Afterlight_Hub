@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "launcher_widgets.h"
 
@@ -11,7 +11,7 @@
 #include "prism/Icons.h"
 #include "prism/Theme.h"
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 namespace {
 
 inline constexpr float kNavItemHeight = 40.0F;
@@ -146,4 +146,4 @@ void BrandMark::paint(prism::Canvas& canvas) {
     }
 }
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI
