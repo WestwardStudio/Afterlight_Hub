@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include <algorithm>
 #include <array>
@@ -31,7 +31,7 @@ namespace {
 inline constexpr std::uint32_t kHubWindowWidth = 1200U;
 inline constexpr std::uint32_t kHubWindowHeight = 760U;
 inline constexpr int kInvalidCommandLineExitCode = 2;
-inline constexpr int kStartupFailedExitCode = UVE::LauncherUI::kLauncherStartupFailedExitCode;
+inline constexpr int kStartupFailedExitCode = AE::LauncherUI::kLauncherStartupFailedExitCode;
 
 inline constexpr std::string_view kFramesOption = "--frames";
 inline constexpr std::string_view kScreenshotOption = "--screenshot";
@@ -45,13 +45,13 @@ inline constexpr std::string_view kVersionOption = "--version";
 
 struct PageChoice final {
     std::string_view word;
-    UVE::Hub::HubPage page;
+    AE::Hub::HubPage page;
 };
 inline constexpr std::array<PageChoice, 4U> kPageChoices{{
-    {"projects", UVE::Hub::HubPage::Projects},
-    {"new-project", UVE::Hub::HubPage::NewProject},
-    {"engines", UVE::Hub::HubPage::Engines},
-    {"settings", UVE::Hub::HubPage::Settings},
+    {"projects", AE::Hub::HubPage::Projects},
+    {"new-project", AE::Hub::HubPage::NewProject},
+    {"engines", AE::Hub::HubPage::Engines},
+    {"settings", AE::Hub::HubPage::Settings},
 }};
 
 struct HubLaunchOptions final {
@@ -60,9 +60,9 @@ struct HubLaunchOptions final {
     std::filesystem::path engineRoot;
     std::filesystem::path registryFile;
     std::filesystem::path settingsFile;
-    UVE::Hub::HubPage page = UVE::Hub::HubPage::Projects;
+    AE::Hub::HubPage page = AE::Hub::HubPage::Projects;
     std::filesystem::path installPackage;
-    /// A project file named on the command line (opening a .uvproject from the file manager).
+    /// A project file named on the command line (opening a .aeproject from the file manager).
     std::filesystem::path projectFile;
     bool printVersion = false;
     std::optional<std::string> error;
@@ -97,8 +97,8 @@ struct HubLaunchOptions final {
             static_cast<void>(takeValue(index, kScreenshotOption, options.screenshot));
         } else if (argument == kEngineRootOption) {
             static_cast<void>(takeValue(index, kEngineRootOption, options.engineRoot));
-        } else if (argument == UVE::Pack::kEditorProjectRegistryOption) {
-            static_cast<void>(takeValue(index, UVE::Pack::kEditorProjectRegistryOption, options.registryFile));
+        } else if (argument == AE::Pack::kEditorProjectRegistryOption) {
+            static_cast<void>(takeValue(index, AE::Pack::kEditorProjectRegistryOption, options.registryFile));
         } else if (argument == kPageOption) {
             std::filesystem::path value;
             if (!takeValue(index, kPageOption, value)) {
@@ -116,7 +116,7 @@ struct HubLaunchOptions final {
         } else if (argument == kVersionOption) {
             options.printVersion = true;
         } else if (!argument.starts_with("--") &&
-                   std::filesystem::path(argument).extension() == UVE::Platform::kEditorProjectFileExtension) {
+                   std::filesystem::path(argument).extension() == AE::Platform::kEditorProjectFileExtension) {
             options.projectFile = std::filesystem::path(argument);
         } else if (argument == kSettingsOption) {
             static_cast<void>(takeValue(index, kSettingsOption, options.settingsFile));
@@ -129,13 +129,13 @@ struct HubLaunchOptions final {
 
 /// Installs a package file for offline machines and release checks; returns the process exit code.
 [[nodiscard]] int InstallPackage(const std::filesystem::path& package, const std::filesystem::path& enginesRoot) {
-    const UVE::Online::EngineInstallOutcome outcome = UVE::Online::InstallLocalEnginePackage(package, enginesRoot);
-    (outcome.installed ? std::cout : std::cerr) << "uve_hub: " << outcome.message << '\n';
+    const AE::Online::EngineInstallOutcome outcome = AE::Online::InstallLocalEnginePackage(package, enginesRoot);
+    (outcome.installed ? std::cout : std::cerr) << "ae_hub: " << outcome.message << '\n';
     return outcome.installed ? 0 : kStartupFailedExitCode;
 }
 
 [[nodiscard]] std::filesystem::path ExecutableDirectory(const char* const argv0) {
-    const std::filesystem::path self = UVE::Platform::CurrentExecutablePath();
+    const std::filesystem::path self = AE::Platform::CurrentExecutablePath();
     if (!self.empty()) {
         return self.parent_path();
     }
@@ -146,7 +146,7 @@ struct HubLaunchOptions final {
 
 } // namespace
 
-/// Starts the UniVex Hub: lists the user's projects, creates new ones from the engine's templates
+/// Starts the Afterlight Hub: lists the user's projects, creates new ones from the engine's templates
 /// and opens them in the engine's editor. `--engine-root <dir>` names the engine installation
 /// (default: the Hub's own directory). `--project-registry <file>` and `--settings <file>` keep an
 /// isolated run away from the user's own lists. `--page <projects|new-project|engines|settings>` chooses the
@@ -155,51 +155,51 @@ struct HubLaunchOptions final {
 int main(const int argc, char** argv) {
     const HubLaunchOptions options = ParseOptions(argc, argv);
     if (options.error.has_value() || options.printVersion || !options.installPackage.empty()) {
-        UVE::Platform::AttachParentConsoleForCli();
+        AE::Platform::AttachParentConsoleForCli();
     }
     if (options.error.has_value()) {
-        std::cerr << "uve_hub: " << *options.error << '\n';
+        std::cerr << "ae_hub: " << *options.error << '\n';
         return kInvalidCommandLineExitCode;
     }
     if (options.printVersion) {
-        std::cout << UVE::Online::kHubVersion.ToString() << '\n';
+        std::cout << AE::Online::kHubVersion.ToString() << '\n';
         return 0;
     }
     const std::filesystem::path executableDirectory = ExecutableDirectory(argv[0]);
 
-    UVE::Hub::HubContext context;
+    AE::Hub::HubContext context;
     // An installed Hub carries no engine; a local engine directory (--engine-root or sibling build)
     // supplies its version from engine.json when present, or falls back to kHubVersion.
     const std::filesystem::path localDir = options.engineRoot.empty() ? executableDirectory : options.engineRoot;
-    const std::optional<UVE::Online::EngineManifest> localManifest = UVE::Online::ReadEngineManifest(localDir);
-    const UVE::Core::Version localVersion =
-        localManifest.has_value() ? localManifest->version : UVE::Online::kHubVersion;
-    const UVE::Pack::EngineInstallResult local = UVE::Pack::ResolveEngineInstall(localDir, localVersion);
+    const std::optional<AE::Online::EngineManifest> localManifest = AE::Online::ReadEngineManifest(localDir);
+    const AE::Core::Version localVersion =
+        localManifest.has_value() ? localManifest->version : AE::Online::kHubVersion;
+    const AE::Pack::EngineInstallResult local = AE::Pack::ResolveEngineInstall(localDir, localVersion);
     if (local.IsFound()) {
         context.localEngine = *local.install;
     } else if (!options.engineRoot.empty()) {
-        std::cerr << "uve_hub: " << local.message << '\n';
+        std::cerr << "ae_hub: " << local.message << '\n';
         return kStartupFailedExitCode;
     }
-    context.templatesDirectory = executableDirectory / UVE::Pack::kProjectTemplatesDirectoryName;
+    context.templatesDirectory = executableDirectory / AE::Pack::kProjectTemplatesDirectoryName;
     context.registryOverridden = !options.registryFile.empty();
     if (context.registryOverridden) {
         context.registryFile = options.registryFile;
     } else {
         std::string registryError;
-        const std::optional<std::filesystem::path> registry = UVE::Pack::DefaultProjectRegistryFile(&registryError);
+        const std::optional<std::filesystem::path> registry = AE::Pack::DefaultProjectRegistryFile(&registryError);
         if (!registry.has_value()) {
-            std::cerr << "uve_hub: " << registryError << '\n';
+            std::cerr << "ae_hub: " << registryError << '\n';
             return kStartupFailedExitCode;
         }
         context.registryFile = *registry;
     }
     context.settingsFile = options.settingsFile.empty()
-                               ? context.registryFile.parent_path() / UVE::Pack::kLauncherSettingsFileName
+                               ? context.registryFile.parent_path() / AE::Pack::kLauncherSettingsFileName
                                : options.settingsFile;
     // Downloaded engines sit beside the lists, so an isolated run stays isolated.
-    context.enginesRoot = context.registryFile.parent_path() / UVE::Online::kEnginesDirectoryName;
-    context.feed = UVE::Online::LoadEngineFeedSource(executableDirectory / UVE::Online::kEngineFeedFileName);
+    context.enginesRoot = context.registryFile.parent_path() / AE::Online::kEnginesDirectoryName;
+    context.feed = AE::Online::LoadEngineFeedSource(executableDirectory / AE::Online::kEngineFeedFileName);
 
     if (!options.installPackage.empty()) {
         return InstallPackage(options.installPackage, context.enginesRoot);
@@ -208,13 +208,13 @@ int main(const int argc, char** argv) {
     // Opening a project file goes straight to its engine; the window only appears when it cannot.
     std::string openMessage;
     if (!options.projectFile.empty()) {
-        std::optional<UVE::Online::InstalledEngine> localEngine;
+        std::optional<AE::Online::InstalledEngine> localEngine;
         if (context.localEngine.has_value()) {
-            localEngine = UVE::Online::InstalledEngine{*context.localEngine, UVE::Online::EngineChannel::Stable, true};
+            localEngine = AE::Online::InstalledEngine{*context.localEngine, AE::Online::EngineChannel::Stable, true};
         }
-        const UVE::Hub::ProjectOpenResult opened = UVE::Hub::OpenProjectInEngine(
+        const AE::Hub::ProjectOpenResult opened = AE::Hub::OpenProjectInEngine(
             std::filesystem::absolute(options.projectFile),
-            UVE::Online::ListInstalledEngines(context.enginesRoot, localEngine), context.registryFile,
+            AE::Online::ListInstalledEngines(context.enginesRoot, localEngine), context.registryFile,
             context.registryOverridden ? context.registryFile : std::filesystem::path{});
         if (opened.launched) {
             return 0;
@@ -222,18 +222,18 @@ int main(const int argc, char** argv) {
         openMessage = opened.message;
     }
 
-    UVE::LauncherUI::LauncherWindowDesc window;
-    window.title = std::string(UVE::Hub::kHubWindowTitle);
+    AE::LauncherUI::LauncherWindowDesc window;
+    window.title = std::string(AE::Hub::kHubWindowTitle);
     window.width = kHubWindowWidth;
     window.height = kHubWindowHeight;
-    window.prismAssetsDirectory = executableDirectory / UVE::LauncherUI::kPrismAssetsDirectoryName;
-    window.logFile = context.registryFile.parent_path() / UVE::Hub::kHubLogFileName;
+    window.prismAssetsDirectory = executableDirectory / AE::LauncherUI::kPrismAssetsDirectoryName;
+    window.logFile = context.registryFile.parent_path() / AE::Hub::kHubLogFileName;
     window.commandLine = std::vector<std::string>(argv + 1, argv + argc);
     window.frameLimit = options.frameLimit;
     window.screenshot = options.screenshot;
 
-    UVE::Hub::HubWindow hub(std::move(context));
-    return UVE::LauncherUI::RunLauncherWindow(
+    AE::Hub::HubWindow hub(std::move(context));
+    return AE::LauncherUI::RunLauncherWindow(
         window,
         [&hub, &options, &openMessage] {
             prism::Ref<prism::Widget> root = hub.Build();

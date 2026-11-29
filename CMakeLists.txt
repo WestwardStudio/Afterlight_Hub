@@ -1,24 +1,24 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(UniVexHub LANGUAGES C CXX)
+project(AfterlightHub LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-option(UNIVEX_HUB_STATIC_UI "Build and link static GLFW and FreeType on Linux (for portable uve_hub_setup)" OFF)
-option(UNIVEX_HUB_BUILD_TESTS "Build UniVex Hub C++ unit tests" ON)
-option(UNIVEX_HUB_WERROR "Treat compiler warnings as errors on Hub targets" OFF)
+option(AE_HUB_STATIC_UI "Build and link static GLFW and FreeType on Linux (for portable ae_hub_setup)" OFF)
+option(AE_HUB_BUILD_TESTS "Build Afterlight Hub C++ unit tests" ON)
+option(AE_HUB_WERROR "Treat compiler warnings as errors on Hub targets" OFF)
 
 if(ANDROID)
-    set(UNIVEX_HUB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(AE_HUB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 endif()
 
 include(FetchContent)
 
 # ---------------------------------------------------------------------------
-# Third-party dependencies (pinned to UniVex tags)
+# Third-party dependencies (pinned to AfterlightEngine tags)
 # ---------------------------------------------------------------------------
 FetchContent_Declare(
     nlohmann_json
@@ -58,7 +58,7 @@ if(ANDROID)
     set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(freetype)
     set(HUB_FREETYPE_TARGET freetype)
-elseif(UNIX AND NOT APPLE AND UNIVEX_HUB_STATIC_UI)
+elseif(UNIX AND NOT APPLE AND AE_HUB_STATIC_UI)
     # Portable single-binary Linux setup build: static GLFW (X11) and minimal static FreeType.
     FetchContent_Declare(
         glfw
@@ -98,7 +98,7 @@ else()
         pkg_check_modules(GLFW3 REQUIRED IMPORTED_TARGET glfw3)
         set(HUB_GLFW_TARGET PkgConfig::GLFW3)
     else()
-        message(FATAL_ERROR "GLFW3 was not found. Install libglfw3-dev / mingw-w64-ucrt-x86_64-glfw or pass -DUNIVEX_HUB_STATIC_UI=ON.")
+        message(FATAL_ERROR "GLFW3 was not found. Install libglfw3-dev / mingw-w64-ucrt-x86_64-glfw or pass -DAE_HUB_STATIC_UI=ON.")
     endif()
 
     find_package(Freetype REQUIRED)
@@ -128,12 +128,12 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${HUB_BIN_DIR}")
 function(hub_configure_warnings target_name)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${target_name} PRIVATE -Wall -Wextra)
-        if(UNIVEX_HUB_WERROR)
+        if(AE_HUB_WERROR)
             target_compile_options(${target_name} PRIVATE -Werror)
         endif()
     elseif(MSVC)
         target_compile_options(${target_name} PRIVATE /W4)
-        if(UNIVEX_HUB_WERROR)
+        if(AE_HUB_WERROR)
             target_compile_options(${target_name} PRIVATE /WX)
         endif()
     endif()
@@ -290,15 +290,15 @@ if(ANDROID)
     )
     target_compile_options(android_native_app_glue PRIVATE -fPIC -ffunction-sections -fdata-sections)
 
-    # libunivex_hub.so: strictly isolated ELF shared library loaded by UniVexActivity
-    add_library(univex_hub SHARED
+    # libae_hub.so: strictly isolated ELF shared library loaded by AEActivity
+    add_library(ae_hub SHARED
         src/android/hub_main.cpp
         src/hub/hub_project_opener.cpp
         src/hub/hub_window.cpp
     )
-    target_include_directories(univex_hub PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/hub")
-    target_link_libraries(univex_hub PRIVATE hub_ui android_native_app_glue)
-    target_link_options(univex_hub PRIVATE
+    target_include_directories(ae_hub PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/hub")
+    target_link_libraries(ae_hub PRIVATE hub_ui android_native_app_glue)
+    target_link_options(ae_hub PRIVATE
         -static-libstdc++
         -Wl,-u,ANativeActivity_onCreate
         -Wl,--no-undefined
@@ -307,9 +307,9 @@ if(ANDROID)
         -Wl,-z,max-page-size=16384
         -Wl,--gc-sections
     )
-    hub_configure_warnings(univex_hub)
+    hub_configure_warnings(ae_hub)
 else()
-    # Desktop UniVex Hub (uve_hub)
+    # Desktop Afterlight Hub (ae_hub)
     set(HUB_APP_SOURCES
         src/hub/main.cpp
         src/hub/hub_project_opener.cpp
@@ -318,20 +318,20 @@ else()
     if(WIN32)
         list(APPEND HUB_APP_SOURCES src/hub/hub.rc)
     endif()
-    add_executable(uve_hub ${HUB_APP_SOURCES})
-    target_include_directories(uve_hub PRIVATE
+    add_executable(ae_hub ${HUB_APP_SOURCES})
+    target_include_directories(ae_hub PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src/hub"
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand"
     )
-    target_link_libraries(uve_hub PRIVATE hub_ui)
+    target_link_libraries(ae_hub PRIVATE hub_ui)
     if(WIN32 AND MINGW)
-        target_link_options(uve_hub PRIVATE -mwindows)
+        target_link_options(ae_hub PRIVATE -mwindows)
     elseif(UNIX AND NOT APPLE)
-        target_link_options(uve_hub PRIVATE "-Wl,-rpath,\$ORIGIN/lib:\$ORIGIN" -Wl,--disable-new-dtags)
+        target_link_options(ae_hub PRIVATE "-Wl,-rpath,\$ORIGIN/lib:\$ORIGIN" -Wl,--disable-new-dtags)
     endif()
-    hub_configure_warnings(uve_hub)
+    hub_configure_warnings(ae_hub)
 
-    # Desktop UniVex Hub Setup (uve_hub_setup)
+    # Desktop Afterlight Hub Setup (ae_hub_setup)
     set(SETUP_APP_SOURCES
         src/setup/main.cpp
         src/setup/setup_window.cpp
@@ -339,21 +339,21 @@ else()
     if(WIN32)
         list(APPEND SETUP_APP_SOURCES src/setup/setup.rc)
     endif()
-    add_executable(uve_hub_setup ${SETUP_APP_SOURCES})
-    target_include_directories(uve_hub_setup PRIVATE
+    add_executable(ae_hub_setup ${SETUP_APP_SOURCES})
+    target_include_directories(ae_hub_setup PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src/setup"
         "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand"
     )
-    target_link_libraries(uve_hub_setup PRIVATE hub_ui)
+    target_link_libraries(ae_hub_setup PRIVATE hub_ui)
     if(WIN32 AND MINGW)
-        target_link_options(uve_hub_setup PRIVATE -mwindows)
+        target_link_options(ae_hub_setup PRIVATE -mwindows)
     elseif(UNIX AND NOT APPLE)
-        target_link_options(uve_hub_setup PRIVATE "-Wl,-rpath,\$ORIGIN/lib:\$ORIGIN" -Wl,--disable-new-dtags)
+        target_link_options(ae_hub_setup PRIVATE "-Wl,-rpath,\$ORIGIN/lib:\$ORIGIN" -Wl,--disable-new-dtags)
     endif()
-    hub_configure_warnings(uve_hub_setup)
+    hub_configure_warnings(ae_hub_setup)
 
-    # Stage runtime assets beside uve_hub / uve_hub_setup
-    add_custom_command(TARGET uve_hub POST_BUILD
+    # Stage runtime assets beside ae_hub / ae_hub_setup
+    add_custom_command(TARGET ae_hub POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/prism_assets"
             "${HUB_BIN_DIR}/prism_assets"
@@ -369,7 +369,7 @@ else()
     # -----------------------------------------------------------------------
     # 5. C++ Unit & Contract Tests (GoogleTest)
     # -----------------------------------------------------------------------
-    if(UNIVEX_HUB_BUILD_TESTS)
+    if(AE_HUB_BUILD_TESTS)
         enable_testing()
         FetchContent_Declare(
             googletest
@@ -380,7 +380,7 @@ else()
         set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
         FetchContent_MakeAvailable(googletest)
 
-        add_executable(uve_hub_tests
+        add_executable(ae_hub_tests
             tests/Support/test_scratch.cpp
             tests/android_abi_contract_tests.cpp
             tests/application_runtime_tests.cpp
@@ -392,12 +392,12 @@ else()
             tests/project_registry_tests.cpp
             tests/project_template_tests.cpp
         )
-        target_include_directories(uve_hub_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
-        target_compile_definitions(uve_hub_tests PRIVATE UVE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-        target_link_libraries(uve_hub_tests PRIVATE hub_core GTest::gtest_main)
-        hub_configure_warnings(uve_hub_tests)
+        target_include_directories(ae_hub_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+        target_compile_definitions(ae_hub_tests PRIVATE AE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+        target_link_libraries(ae_hub_tests PRIVATE hub_core GTest::gtest_main)
+        hub_configure_warnings(ae_hub_tests)
 
         include(GoogleTest)
-        gtest_discover_tests(uve_hub_tests)
+        gtest_discover_tests(ae_hub_tests)
     endif()
 endif()

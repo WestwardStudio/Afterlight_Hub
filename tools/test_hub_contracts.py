@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+# Copyright (c) 2026 Westward Studio. All Rights Reserved.
 """Verifies all Hub <-> Engine v1 contracts across C++ headers, Python tools, JSON assets, and Android manifests."""
 
 from __future__ import annotations
@@ -60,11 +60,11 @@ class HubContractsTest(unittest.TestCase):
 
     def test_contract_1_engine_feed_and_package_names(self) -> None:
         self.assert_cpp("kEngineFeedFileName", make_hub_installer.FEED_FILE)
-        self.assert_cpp("kEnginePackagePrefix", "univex-engine-")
-        self.assert_cpp("kEnginePackageExtension", ".uvpackage")
+        self.assert_cpp("kEnginePackagePrefix", "afterlight-engine-")
+        self.assert_cpp("kEnginePackageExtension", ".aepackage")
         self.assert_cpp("kEngineChecksumSuffix", ".sha256")
         self.assert_cpp("kEngineManifestFileName", "engine.json")
-        self.assert_cpp("kEngineManifestFormat", "uvengine")
+        self.assert_cpp("kEngineManifestFormat", "aeengine")
         self.assert_cpp("kCurrentEngineManifestSchemaVersion", 1)
 
         feed_path = REPO_ROOT / "assets" / "engine_feed.json"
@@ -80,7 +80,7 @@ class HubContractsTest(unittest.TestCase):
         self.assertTrue((REPO_ROOT / "assets" / "templates").is_dir())
         for tmpl in (REPO_ROOT / "assets" / "templates").glob("*/template.json"):
             data = json.loads(tmpl.read_text(encoding="utf-8"))
-            self.assertEqual(data["format"], "uvtemplate")
+            self.assertEqual(data["format"], "aetemplate")
             self.assertEqual(data["schemaVersion"], 1)
         settings_cpp = (REPO_ROOT / "src" / "platform" / "application_window_settings.cpp").read_text(encoding="utf-8")
         smoke_py = (REPO_ROOT / "tools" / "smoke_hub.py").read_text(encoding="utf-8")
@@ -89,7 +89,7 @@ class HubContractsTest(unittest.TestCase):
         self.assertIn('"rendererProfile": "mobile"', smoke_py)
 
     def test_contract_3_installer_and_desktop_names(self) -> None:
-        self.assert_cpp("kEditorExecutableStem", "uve_editor")
+        self.assert_cpp("kEditorExecutableStem", "ae_editor")
         self.assert_cpp("kHubExecutableStem", make_hub_installer.HUB_STEM)
         self.assert_cpp("kSetupExecutableStem", make_hub_installer.SETUP_STEM)
         self.assert_cpp("kSetupPayloadMagic", make_hub_installer.PAYLOAD_MAGIC.decode("ascii"))
@@ -107,14 +107,14 @@ class HubContractsTest(unittest.TestCase):
         self.assertTrue((brand_pngs / str(self.cpp["kHubIconFileName"])).is_file())
 
     def test_contract_4_android_abi_and_manifest(self) -> None:
-        abi_header = (REPO_ROOT / "contracts" / "v2" / "univex_android_editor_abi.h").read_text(encoding="utf-8")
-        self.assertIn('#define UVE_ANDROID_EDITOR_ABI_VERSION 2U', abi_header)
-        self.assertIn('#define UVE_ANDROID_EDITOR_ENTRY_SYMBOL "UveEditorRun"', abi_header)
-        self.assertIn('#define UVE_ANDROID_EDITOR_ABI_VERSION_SYMBOL "UveEditorAbiVersion"', abi_header)
-        self.assert_cpp("kEditorAndroidEntryPoint", "UveEditorRun")
+        abi_header = (REPO_ROOT / "contracts" / "v2" / "ae_android_editor_abi.h").read_text(encoding="utf-8")
+        self.assertIn('#define AE_ANDROID_EDITOR_ABI_VERSION 2U', abi_header)
+        self.assertIn('#define AE_ANDROID_EDITOR_ENTRY_SYMBOL "AeEditorRun"', abi_header)
+        self.assertIn('#define AE_ANDROID_EDITOR_ABI_VERSION_SYMBOL "AeEditorAbiVersion"', abi_header)
+        self.assert_cpp("kEditorAndroidEntryPoint", "AeEditorRun")
 
         manifest = build_apk.MANIFEST_PATH.read_text(encoding="utf-8")
-        self.assertIn('package="com.univex.hub"', manifest)
+        self.assertIn('package="com.afterlight.hub"', manifest)
         self.assertIn('android:screenOrientation="sensorLandscape"', manifest)
         for ref in re.findall(r'android:(?:round)?[iI]con="@mipmap/([\w]+)"', manifest):
             found = list(build_apk.RESOURCES_DIR.glob(f"mipmap-*/{ref}.*"))

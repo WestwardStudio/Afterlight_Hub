@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "hub_project_opener.h"
 
@@ -11,7 +11,7 @@
 #include "process_launcher.h"
 #include "project_compatibility.h"
 
-namespace UVE::Hub {
+namespace AE::Hub {
 namespace {
 
 /// The editor launch Android carries out after the Hub's window closes.
@@ -76,4 +76,4 @@ ProjectOpenResult OpenProjectInEngine(const std::filesystem::path& projectFile,
     return {true, "Opening " + package.displayName + " with engine " + engine->install.version.ToString() + "..."};
 }
 
-} // namespace UVE::Hub
+} // namespace AE::Hub

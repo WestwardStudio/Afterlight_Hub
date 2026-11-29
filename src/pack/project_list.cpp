@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "project_list.h"
 
@@ -14,7 +14,7 @@
 #include "application_runtime.h"
 #include "pack_json.h"
 
-namespace UVE::Pack {
+namespace AE::Pack {
 namespace {
 
 using Json = nlohmann::json;
@@ -178,9 +178,9 @@ bool IsProjectManifestFileName(const std::filesystem::path& path) {
 
 ProjectFolderLookupResult FindProjectManifestInFolder(const std::filesystem::path& path,
                                                       const bool storageAccessRestricted) {
-    constexpr std::string_view kLegacyProjectExtension = ".uveditor";
+    constexpr std::string_view kLegacyProjectExtension = ".aeeditor";
     if (path.empty()) {
-        return {std::nullopt, {}, false, "Choose a project folder or .uvproject file."};
+        return {std::nullopt, {}, false, "Choose a project folder or .aeproject file."};
     }
 
     std::error_code statusError;
@@ -195,7 +195,7 @@ ProjectFolderLookupResult FindProjectManifestInFolder(const std::filesystem::pat
             return {migrated, {migrated}, false, {}};
         }
         return {std::nullopt, {}, false,
-                "That file is not a UniVex project (" + std::string(Platform::kEditorProjectFileExtension) + ")."};
+                "That file is not a AfterlightEngine project (" + std::string(Platform::kEditorProjectFileExtension) + ")."};
     }
 
     statusError.clear();
@@ -217,7 +217,7 @@ ProjectFolderLookupResult FindProjectManifestInFolder(const std::filesystem::pat
     if (iterError) {
         return {std::nullopt, {}, true,
                 storageAccessRestricted
-                    ? "Storage access is required to read .uvproject files here. Tap 'Allow Storage' to grant All "
+                    ? "Storage access is required to read .aeproject files here. Tap 'Allow Storage' to grant All "
                       "Files Access."
                     : "Unable to read that folder: " + iterError.message()};
     }
@@ -241,7 +241,7 @@ ProjectFolderLookupResult FindProjectManifestInFolder(const std::filesystem::pat
     }
     if (manifests.size() > 1U) {
         return {std::nullopt, manifests, false,
-                "That folder has more than one project file; select the .uvproject file directly."};
+                "That folder has more than one project file; select the .aeproject file directly."};
     }
 
     std::sort(legacyManifests.begin(), legacyManifests.end());
@@ -257,11 +257,11 @@ ProjectFolderLookupResult FindProjectManifestInFolder(const std::filesystem::pat
 
     if (storageAccessRestricted) {
         return {std::nullopt, {}, true,
-                "Android hides .uvproject files in shared storage when All Files Access is off. Tap 'Allow Storage' "
+                "Android hides .aeproject files in shared storage when All Files Access is off. Tap 'Allow Storage' "
                 "in the folder picker, then try again."};
     }
     return {std::nullopt, {}, false,
             "That folder has no project file (" + std::string(Platform::kEditorProjectFileExtension) + ")."};
 }
 
-} // namespace UVE::Pack
+} // namespace AE::Pack

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 UniVex Studios. All Rights Reserved.
-"""Builds UniVex Hub's Android native library via CMake/NDK and packages a signed APK (no Gradle).
+# Copyright (c) 2026 Westward Studio. All Rights Reserved.
+"""Builds Afterlight Hub's Android native library via CMake/NDK and packages a signed APK (no Gradle).
 
     python3 tools/build_apk.py --sdk "$ANDROID_HOME" --build-dir build/android --abi arm64-v8a
 """
@@ -33,12 +33,12 @@ ZIP_PAGE_ALIGNMENT_KB = str(ANDROID_PAGE_SIZE_BYTES // 1024)
 DEBUG_KEYSTORE = "debug.keystore"
 DEBUG_KEY_ALIAS = "androiddebugkey"
 DEBUG_KEY_PASSWORD = "android"
-DEBUG_KEY_SUBJECT = "CN=Android Debug,O=UniVex,C=US"
+DEBUG_KEY_SUBJECT = "CN=Android Debug,O=AfterlightEngine,C=US"
 DEBUG_KEY_VALIDITY_DAYS = "10000"
 DEBUG_KEY_BITS = "2048"
 
-LIBRARY_NAME = "univex_hub"
-APK_PREFIX = "UniVexHub"
+LIBRARY_NAME = "ae_hub"
+APK_PREFIX = "AfterlightHub"
 MANIFEST_PATH = REPO_ROOT / "src" / "android" / "AndroidManifest.xml"
 JAVA_SOURCES_DIR = REPO_ROOT / "src" / "android" / "java"
 RESOURCES_DIR = REPO_ROOT / "src" / "android" / "res"
@@ -112,7 +112,7 @@ def build_native_library(sdk: Path, abi: str, cmake_build_dir: Path, jobs: int) 
         f"-DANDROID_ABI={abi}",
         f"-DANDROID_PLATFORM=android-{ANDROID_MIN_API_LEVEL}",
         "-DANDROID_STL=c++_static",
-        "-DUNIVEX_HUB_BUILD_TESTS=OFF",
+        "-DAE_HUB_BUILD_TESTS=OFF",
     ]
     launcher = os.environ.get("CMAKE_CXX_COMPILER_LAUNCHER") or os.environ.get("HUB_COMPILER_LAUNCHER")
     if launcher:
@@ -151,12 +151,12 @@ def main() -> None:
     parser.add_argument("--sdk", type=Path, default=os.environ.get("ANDROID_HOME"), help="Android SDK (default: $ANDROID_HOME)")
     parser.add_argument("--build-dir", type=Path, required=True)
     parser.add_argument("--abi", choices=ANDROID_ABIS, default=ANDROID_DEFAULT_ABI)
-    parser.add_argument("--native-lib", type=Path, help="Use a prebuilt libunivex_hub.so instead of compiling it")
+    parser.add_argument("--native-lib", type=Path, help="Use a prebuilt libae_hub.so instead of compiling it")
     parser.add_argument("--cmake-build-dir", type=Path, help="Optional CMake build directory for native compilation")
     parser.add_argument("--version", help="Override APK version (MAJOR.MINOR.PATCH[+build.BUILD])")
     parser.add_argument("--build-number", type=int, default=0, help="Monotonic CI run number added to versionCode")
     parser.add_argument("--debuggable", action="store_true", help="Mark APK debuggable for emulator inspection only")
-    parser.add_argument("--keystore", type=Path, help="Release keystore (reads UVE_ANDROID_KEYSTORE_PASSWORD / UVE_ANDROID_KEY_ALIAS)")
+    parser.add_argument("--keystore", type=Path, help="Release keystore (reads AE_ANDROID_KEYSTORE_PASSWORD / AE_ANDROID_KEY_ALIAS)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     args = parser.parse_args()
 
@@ -235,11 +235,11 @@ def main() -> None:
 
     if args.keystore:
         keystore = args.keystore.resolve()
-        password = os.environ.get("UVE_ANDROID_KEYSTORE_PASSWORD")
-        alias = os.environ.get("UVE_ANDROID_KEY_ALIAS")
+        password = os.environ.get("AE_ANDROID_KEYSTORE_PASSWORD")
+        alias = os.environ.get("AE_ANDROID_KEY_ALIAS")
         if not password or not alias:
-            parser.error("--keystore needs UVE_ANDROID_KEYSTORE_PASSWORD and UVE_ANDROID_KEY_ALIAS")
-        signing = ["--ks", keystore, "--ks-key-alias", alias, "--ks-pass", "env:UVE_ANDROID_KEYSTORE_PASSWORD"]
+            parser.error("--keystore needs AE_ANDROID_KEYSTORE_PASSWORD and AE_ANDROID_KEY_ALIAS")
+        signing = ["--ks", keystore, "--ks-key-alias", alias, "--ks-pass", "env:AE_ANDROID_KEYSTORE_PASSWORD"]
     else:
         keystore = build / DEBUG_KEYSTORE
         if not keystore.exists():

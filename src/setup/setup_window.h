@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -19,7 +19,7 @@
 #include "prism/Layouts.h"
 #include "prism/TextInput.h"
 
-namespace UVE::Setup {
+namespace AE::Setup {
 
 /// The steps of an installation, in order.
 enum class SetupStep : int {
@@ -109,4 +109,4 @@ private:
     prism::Ref<prism::Button> m_cancel;
 };
 
-} // namespace UVE::Setup
+} // namespace AE::Setup

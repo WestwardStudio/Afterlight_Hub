@@ -14,11 +14,11 @@ concurrency:
 
 env:
   IS_RELEASE: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || startsWith(github.ref, 'refs/tags/hub-v') }}
-  ENGINE_RELEASES_REPOSITORIES: ${{ vars.ENGINE_RELEASES_REPOSITORIES || 'UniVexStudio/UniVexReleases,UniVexStudio/UniVexReleases-Dev' }}
+  ENGINE_RELEASES_REPOSITORIES: ${{ vars.ENGINE_RELEASES_REPOSITORIES || 'WestwardStudio/AfterlightReleases,WestwardStudio/AfterlightReleases-Dev' }}
 
 jobs:
   # ---------------------------------------------------------------------------------------------
-  # Hub / Linux: builds uve_hub, static single-file uve_hub_setup, C++ & contract unit tests,
+  # Hub / Linux: builds ae_hub, static single-file ae_hub_setup, C++ & contract unit tests,
   # packages Linux setup + .deb, and smoke-tests install/launch/uninstall under Xvfb.
   # ---------------------------------------------------------------------------------------------
   hub-linux:
@@ -58,10 +58,10 @@ jobs:
 
           # Build portable single-file setup executable with static GLFW + FreeType.
           cmake -S . -B build/setup-static -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DUNIVEX_HUB_STATIC_UI=ON -DUNIVEX_HUB_BUILD_TESTS=OFF \
+            -DAE_HUB_STATIC_UI=ON -DAE_HUB_BUILD_TESTS=OFF \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build build/setup-static --target uve_hub_setup -j"$(nproc)"
-          cp build/setup-static/bin/uve_hub_setup build/release/bin/uve_hub_setup
+          cmake --build build/setup-static --target ae_hub_setup -j"$(nproc)"
+          cp build/setup-static/bin/ae_hub_setup build/release/bin/ae_hub_setup
           ccache -s
       - name: Save the compiler cache
         if: always()
@@ -76,7 +76,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_*.py' -v
       - name: Read the Hub version
         id: version
-        run: echo "hub-version=$(build/release/bin/uve_hub --version)" >> "${GITHUB_OUTPUT}"
+        run: echo "hub-version=$(build/release/bin/ae_hub --version)" >> "${GITHUB_OUTPUT}"
       - name: Package the Linux installer and .deb
         run: |
           set -euo pipefail
@@ -85,43 +85,43 @@ jobs:
       - name: Verify, install, launch and uninstall the Linux Hub
         run: |
           set -euo pipefail
-          installer=$(ls dist/UniVexHubSetup-*-linux)
+          installer=$(ls dist/AfterlightHubSetup-*-linux)
           ldd "${installer}" | tee /tmp/hub-setup-ldd.txt
           if grep -Eq 'not found|libglfw|libGLEW|libjpeg|libfreetype' /tmp/hub-setup-ldd.txt; then
-            echo "::error::UniVexHubSetup carries non-portable shared library dependencies."
+            echo "::error::AfterlightHubSetup carries non-portable shared library dependencies."
             exit 1
           fi
-          install_dir="${RUNNER_TEMP}/UniVexHubLinuxTest"
-          home_dir="${RUNNER_TEMP}/UniVexHubLinuxHome"
+          install_dir="${RUNNER_TEMP}/AfterlightHubLinuxTest"
+          home_dir="${RUNNER_TEMP}/AfterlightHubLinuxHome"
           mkdir -p "${home_dir}"
           HOME="${home_dir}" "${installer}" --silent --install-dir "${install_dir}"
-          ldd "${install_dir}/uve_hub" | tee /tmp/hub-installed-ldd.txt
+          ldd "${install_dir}/ae_hub" | tee /tmp/hub-installed-ldd.txt
           if grep -q 'not found' /tmp/hub-installed-ldd.txt; then
-            echo "::error::Installed uve_hub has unresolved shared libraries."
+            echo "::error::Installed ae_hub has unresolved shared libraries."
             exit 1
           fi
-          HOME="${home_dir}" "${install_dir}/uve_hub" --version
-          HOME="${home_dir}" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "${install_dir}/uve_hub" --frames 3
-          HOME="${home_dir}" "${install_dir}/uve_hub_setup" --uninstall --silent --install-dir "${install_dir}"
-          if [ -e "${install_dir}/uve_hub" ]; then
-            echo "::error::Linux Hub uninstall left uve_hub behind."
+          HOME="${home_dir}" "${install_dir}/ae_hub" --version
+          HOME="${home_dir}" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "${install_dir}/ae_hub" --frames 3
+          HOME="${home_dir}" "${install_dir}/ae_hub_setup" --uninstall --silent --install-dir "${install_dir}"
+          if [ -e "${install_dir}/ae_hub" ]; then
+            echo "::error::Linux Hub uninstall left ae_hub behind."
             exit 1
           fi
-          deb=$(ls dist/UniVexHub-*-linux-amd64.deb)
+          deb=$(ls dist/AfterlightHub-*-linux-amd64.deb)
           dpkg-deb --info "${deb}"
           dpkg-deb --contents "${deb}" > /tmp/hub-deb-contents.txt
-          grep -q 'usr/share/applications/univex-hub.desktop' /tmp/hub-deb-contents.txt
-          deb_root="${RUNNER_TEMP}/UniVexHubDebTest"
+          grep -q 'usr/share/applications/ae-hub.desktop' /tmp/hub-deb-contents.txt
+          deb_root="${RUNNER_TEMP}/AfterlightHubDebTest"
           rm -rf "${deb_root}" && mkdir -p "${deb_root}"
           dpkg-deb -x "${deb}" "${deb_root}"
-          grep -q '^Terminal=false$' "${deb_root}/usr/share/applications/univex-hub.desktop"
-          ldd "${deb_root}/opt/univex-hub/uve_hub" | tee /tmp/hub-deb-ldd.txt
+          grep -q '^Terminal=false$' "${deb_root}/usr/share/applications/ae-hub.desktop"
+          ldd "${deb_root}/opt/ae-hub/ae_hub" | tee /tmp/hub-deb-ldd.txt
           if grep -q 'not found' /tmp/hub-deb-ldd.txt; then
-            echo "::error::Debian package uve_hub has unresolved shared libraries."
+            echo "::error::Debian package ae_hub has unresolved shared libraries."
             exit 1
           fi
-          HOME="${home_dir}" "${deb_root}/opt/univex-hub/uve_hub" --version
-          HOME="${home_dir}" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "${deb_root}/opt/univex-hub/uve_hub" --frames 3
+          HOME="${home_dir}" "${deb_root}/opt/ae-hub/ae_hub" --version
+          HOME="${home_dir}" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "${deb_root}/opt/ae-hub/ae_hub" --frames 3
       - name: Upload Linux release artifacts
         if: env.IS_RELEASE == 'true'
         uses: actions/upload-artifact@v4
@@ -132,7 +132,7 @@ jobs:
           retention-days: 7
 
   # ---------------------------------------------------------------------------------------------
-  # Hub / Windows: builds uve_hub + unit tests under MSYS2 UCRT64, compiles Inno Setup wizard,
+  # Hub / Windows: builds ae_hub + unit tests under MSYS2 UCRT64, compiles Inno Setup wizard,
   # and smoke-tests silent install/launch/uninstall with a clean Windows-only PATH.
   # ---------------------------------------------------------------------------------------------
   hub-windows:
@@ -173,7 +173,7 @@ jobs:
           ccache -z
           cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build build/release --target uve_hub uve_hub_tests -j4
+          cmake --build build/release --target ae_hub ae_hub_tests -j4
           ctest --test-dir build/release --output-on-failure
           ccache -s
       - name: Save the compiler cache
@@ -191,28 +191,28 @@ jobs:
             $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" | Select-Object -First 1
           }
           if (-not $iscc) { Write-Error "Inno Setup's ISCC.exe was not found after installing it"; exit 1 }
-          "UVE_ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "AE_ISCC=$($iscc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Package the Windows installer
         shell: msys2 {0}
         run: |
           set -euo pipefail
           bin=build/release/bin
-          objdump -p "$bin/uve_hub.exe" > /tmp/hub-pe.txt
+          objdump -p "$bin/ae_hub.exe" > /tmp/hub-pe.txt
           grep -q 'Subsystem.*Windows GUI' /tmp/hub-pe.txt
-          hub_version=$("$bin/uve_hub.exe" --version | tr -d '\r')
+          hub_version=$("$bin/ae_hub.exe" --version | tr -d '\r')
           python tools/make_hub_installer.py --bin "$bin" --target windows --tag "hub-v${hub_version}" --output dist
       - name: Install, start and uninstall the Windows Hub
         shell: pwsh
         run: |
-          $installer = Get-ChildItem dist\UniVexHubSetup-*-windows.exe | Select-Object -First 1
-          $target = Join-Path $env:RUNNER_TEMP "UniVexHubInstall"
-          $log = Join-Path $env:RUNNER_TEMP "UniVexHubSetup.log"
+          $installer = Get-ChildItem dist\AfterlightHubSetup-*-windows.exe | Select-Object -First 1
+          $target = Join-Path $env:RUNNER_TEMP "AfterlightHubInstall"
+          $log = Join-Path $env:RUNNER_TEMP "AfterlightHubSetup.log"
           $setup = Start-Process -FilePath $installer.FullName -Wait -PassThru `
             -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/DIR=`"$target`"", "/LOG=`"$log`""
           if ($setup.ExitCode -ne 0) { Get-Content $log; Write-Error "setup exited with $($setup.ExitCode)"; exit 1 }
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          $versionOut = Join-Path $env:RUNNER_TEMP "uve_hub_version.txt"
-          $probe = Start-Process -FilePath (Join-Path $target "uve_hub.exe") -ArgumentList "--version" `
+          $versionOut = Join-Path $env:RUNNER_TEMP "ae_hub_version.txt"
+          $probe = Start-Process -FilePath (Join-Path $target "ae_hub.exe") -ArgumentList "--version" `
             -NoNewWindow -Wait -PassThru -RedirectStandardOutput $versionOut
           $version = if (Test-Path $versionOut) { (Get-Content -Raw $versionOut).Trim() } else { "" }
           if ($probe.ExitCode -ne 0 -or -not $version) { Write-Error "the installed Hub did not start (exit $($probe.ExitCode))"; exit 1 }
@@ -221,8 +221,8 @@ jobs:
           $removal = Start-Process -FilePath $uninstaller.FullName -Wait -PassThru -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
           if ($removal.ExitCode -ne 0) { Write-Error "uninstall exited with $($removal.ExitCode)"; exit 1 }
           $deadline = (Get-Date).AddSeconds(120)
-          while ((Test-Path (Join-Path $target "uve_hub.exe")) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
-          if (Test-Path (Join-Path $target "uve_hub.exe")) { Write-Error "uninstall left the Hub behind"; exit 1 }
+          while ((Test-Path (Join-Path $target "ae_hub.exe")) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          if (Test-Path (Join-Path $target "ae_hub.exe")) { Write-Error "uninstall left the Hub behind"; exit 1 }
       - name: Upload Windows release artifacts
         if: env.IS_RELEASE == 'true'
         uses: actions/upload-artifact@v4
@@ -234,7 +234,7 @@ jobs:
 
   # ---------------------------------------------------------------------------------------------
   # Hub / Android: builds signed arm64-v8a Hub APK, verifies ELF symbol isolation, builds x86_64
-  # emulator APK, downloads latest published Android x86_64 .uvpackage, and runs end-to-end
+  # emulator APK, downloads latest published Android x86_64 .aepackage, and runs end-to-end
   # dlopen + GLES 3.0 smoke verification on an Android emulator.
   # ---------------------------------------------------------------------------------------------
   hub-android:
@@ -275,17 +275,17 @@ jobs:
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           TAG_RELEASE: ${{ startsWith(github.ref, 'refs/tags/hub-v') }}
-          UVE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          UVE_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AE_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -euo pipefail
           ccache -z
           signing=()
           if [ -n "${ANDROID_KEYSTORE}" ]; then
             printf '%s' "${ANDROID_KEYSTORE}" | base64 --decode --ignore-garbage > "${RUNNER_TEMP}/release.keystore"
-            if check=$(keytool -list -keystore "${RUNNER_TEMP}/release.keystore" -storepass:env UVE_ANDROID_KEYSTORE_PASSWORD 2>&1); then
+            if check=$(keytool -list -keystore "${RUNNER_TEMP}/release.keystore" -storepass:env AE_ANDROID_KEYSTORE_PASSWORD 2>&1); then
               signing=(--keystore "${RUNNER_TEMP}/release.keystore")
-              echo "Signing Hub APK with permanent release keystore (alias: ${UVE_ANDROID_KEY_ALIAS})."
+              echo "Signing Hub APK with permanent release keystore (alias: ${AE_ANDROID_KEY_ALIAS})."
             else
               reason=$(printf '%s\n' "${check}" | grep -i 'error' | tail -n 1)
               size=$(wc -c < "${RUNNER_TEMP}/release.keystore")
@@ -339,13 +339,13 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            python3 tools/smoke_hub.py --adb adb --serial emulator-5554 --apk "build/android-emulator/UniVexHub-${EMULATOR_ABI}.apk" --engine-package "${EMULATOR_ENGINE_PACKAGE}"
+            python3 tools/smoke_hub.py --adb adb --serial emulator-5554 --apk "build/android-emulator/AfterlightHub-${EMULATOR_ABI}.apk" --engine-package "${EMULATOR_ENGINE_PACKAGE}"
       - name: Upload Android release APK
         if: env.IS_RELEASE == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: hub-android
-          path: build/android/UniVexHub-*.apk
+          path: build/android/AfterlightHub-*.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -412,9 +412,9 @@ jobs:
           set -euo pipefail
           display=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import make_hub_installer; print(make_hub_installer.display_version(sys.argv[1]))" "${HUB_VERSION}")
           echo "DISPLAY_VERSION=${display}" >> "${GITHUB_ENV}"
-          for apk in dist/UniVexHub-*.apk; do
-            abi=$(basename "${apk}" .apk); abi=${abi#UniVexHub-}
-            named="dist/UniVexHub-${display}-android-${abi}.apk"
+          for apk in dist/AfterlightHub-*.apk; do
+            abi=$(basename "${apk}" .apk); abi=${abi#AfterlightHub-}
+            named="dist/AfterlightHub-${display}-android-${abi}.apk"
             mv "${apk}" "${named}"
             (cd dist && sha256sum "$(basename "${named}")" > "$(basename "${named}").sha256")
           done
@@ -443,7 +443,7 @@ jobs:
             RELEASE_TAG="hub-v${DISPLAY_VERSION}-beta"
           fi
 
-          title="UniVex Hub ${RELEASE_TAG#hub-v}"
+          title="Afterlight Hub ${RELEASE_TAG#hub-v}"
           echo "Publishing ${RELEASE_TAG} to ${TARGET_REPO}"
           if gh release view "${RELEASE_TAG}" --repo "${TARGET_REPO}" > /dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" dist/* --repo "${TARGET_REPO}" --clobber

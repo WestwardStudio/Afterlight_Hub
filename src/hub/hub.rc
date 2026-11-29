@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
-// Windows resources for the UniVex Hub executable: the UniVex icon Explorer and the taskbar show.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
+// Windows resources for the Afterlight Hub executable: the AfterlightEngine icon Explorer and the taskbar show.
 
-1 ICON "univex-logo.ico"
+1 ICON "ae-logo.ico"

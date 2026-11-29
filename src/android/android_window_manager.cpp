@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "android_window_manager.h"
 
@@ -9,7 +9,7 @@
 
 #include "logging_macros.h"
 
-namespace UVE::Window {
+namespace AE::Window {
 namespace {
 
 struct EglConfigAttempt {
@@ -76,13 +76,13 @@ AndroidWindowManager::AndroidWindowManager(void* native, const bool vsync)
     for (const EglConfigAttempt& attempt : kEglConfigAttempts) {
         m_impl->m_config = ChooseEglConfig(m_impl->m_display, attempt);
         if (m_impl->m_config != nullptr) {
-            UVE_INFO("AndroidWindowManager: EGL config {}", attempt.label);
+            AE_INFO("AndroidWindowManager: EGL config {}", attempt.label);
             break;
         }
-        UVE_WARNING("AndroidWindowManager: no EGL config for {}", attempt.label);
+        AE_WARNING("AndroidWindowManager: no EGL config for {}", attempt.label);
     }
     if (m_impl->m_config == nullptr) {
-        UVE_ERROR("AndroidWindowManager: no usable EGL config (EGL error 0x{:X})",
+        AE_ERROR("AndroidWindowManager: no usable EGL config (EGL error 0x{:X})",
                   static_cast<unsigned>(eglGetError()));
         return;
     }
@@ -218,4 +218,4 @@ void* AndroidWindowManager::GetNativeWindowHandle() const noexcept {
 
 std::uint64_t AndroidWindowManager::GetPresentationCount() const noexcept { return m_impl->m_presentations; }
 
-} // namespace UVE::Window
+} // namespace AE::Window

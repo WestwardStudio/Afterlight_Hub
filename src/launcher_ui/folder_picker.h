@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 
 /// The folders directly inside `directory` that a person would pick from: sorted by name, without
 /// hidden ones. Unreadable directories list as empty.
@@ -41,9 +41,9 @@ void SetStorageAccessProvider(std::function<bool()> hasAccess, std::function<voi
 void ShowFolderPicker(const std::string& title, const std::filesystem::path& start,
                          std::function<void(const std::filesystem::path&)> onPicked);
 
-/// Opens a modal window for opening an existing UniVex project: lists subfolders (tagging project
-/// folders with `[Project]`) alongside `.uvproject` / `.uveditor` files directly inside each
-/// folder. `onPicked` receives either the selected `.uvproject` file or the chosen folder.
+/// Opens a modal window for opening an existing AfterlightEngine project: lists subfolders (tagging project
+/// folders with `[Project]`) alongside `.aeproject` / `.aeeditor` files directly inside each
+/// folder. `onPicked` receives either the selected `.aeproject` file or the chosen folder.
 void ShowProjectPicker(const std::string& title, const std::filesystem::path& start,
                           std::function<void(const std::filesystem::path&)> onPicked);
 
@@ -55,4 +55,4 @@ void ShowFilePicker(const std::string& title, const std::filesystem::path& start
                        const std::string& confirmLabel, std::function<void(const std::filesystem::path&)> onPicked,
                        std::function<void(const std::string&)> onError = {});
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI

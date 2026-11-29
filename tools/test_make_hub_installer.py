@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+# Copyright (c) 2026 Westward Studio. All Rights Reserved.
 """Unit tests for tools/make_hub_installer.py."""
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ def make_fake_bin(root: Path, target: str) -> Path:
         d = bin_dir / directory
         d.mkdir()
         (d / "sample.txt").write_text("ok\n", encoding="utf-8")
-    (bin_dir / make_hub_installer.FEED_FILE).write_text('{"format":"uvenginefeed","schemaVersion":1}\n', encoding="utf-8")
+    (bin_dir / make_hub_installer.FEED_FILE).write_text('{"format":"aeenginefeed","schemaVersion":1}\n', encoding="utf-8")
     return bin_dir
 
 
@@ -40,7 +40,7 @@ class MakeHubInstallerTest(unittest.TestCase):
             installer = make_hub_installer.build_installer(
                 bin_dir, "linux", "hub-v0.1.1", out_dir, check_version=False
             )
-            self.assertEqual(installer.name, "UniVexHubSetup-0.1.1-linux")
+            self.assertEqual(installer.name, "AfterlightHubSetup-0.1.1-linux")
             self.assertTrue(installer.is_file())
             self.assertTrue((out_dir / f"{installer.name}.sha256").is_file())
 
@@ -56,9 +56,9 @@ class MakeHubInstallerTest(unittest.TestCase):
 
             with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as tar:
                 names = set(tar.getnames())
-            self.assertIn("uve_hub", names)
+            self.assertIn("ae_hub", names)
             self.assertIn("engine_feed.json", names)
-            self.assertIn("icons/univex-logo-256.png", names)
+            self.assertIn("icons/ae-logo-256.png", names)
 
     def test_windows_wizard_invokes_iscc(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,14 +81,14 @@ class MakeHubInstallerTest(unittest.TestCase):
                 installer = make_hub_installer.build_installer(
                     bin_dir, "windows", "hub-v0.1.1", out_dir, check_version=False, iscc=iscc
                 )
-            self.assertEqual(installer.name, "UniVexHubSetup-0.1.1-windows.exe")
+            self.assertEqual(installer.name, "AfterlightHubSetup-0.1.1-windows.exe")
             self.assertTrue((out_dir / f"{installer.name}.sha256").is_file())
             self.assertEqual(run_mock.call_count, 1)
 
     def test_deb_package_version_and_name(self) -> None:
         self.assertEqual(make_hub_installer.deb_package_version("0.1.1+build.0"), "0.1.1")
         self.assertEqual(make_hub_installer.deb_package_version("0.1.1+build.4"), "0.1.1.0.4")
-        self.assertEqual(make_hub_installer.deb_installer_name("0.1.1+build.0"), "UniVexHub-0.1.1-linux-amd64.deb")
+        self.assertEqual(make_hub_installer.deb_installer_name("0.1.1+build.0"), "AfterlightHub-0.1.1-linux-amd64.deb")
 
     def test_parse_hub_tag_rejects_non_hub_tag(self) -> None:
         with self.assertRaises(make_hub_installer.PackagingError):

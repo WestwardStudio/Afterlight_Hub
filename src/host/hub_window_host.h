@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #pragma once
 
@@ -7,11 +7,11 @@
 #include <memory>
 #include <string>
 
-namespace UVE::Window {
+namespace AE::Window {
 class AndroidWindowManager;
 }
 
-namespace UVE::Host {
+namespace AE::Host {
 
 struct HubWindowConfig final {
     std::string title;
@@ -24,7 +24,7 @@ struct HubWindowConfig final {
     void* nativeSurface = nullptr;
 };
 
-/// Minimal standalone window and OpenGL / OpenGL ES 3 surface host for UniVex Hub and Setup.
+/// Minimal standalone window and OpenGL / OpenGL ES 3 surface host for Afterlight Hub and Setup.
 /// Desktop builds create a borderless GLFW OpenGL Core context; Android builds wrap
 /// AndroidWindowManager over the NativeActivity ANativeWindow surface.
 class HubWindowHost final {
@@ -52,4 +52,4 @@ private:
     std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace UVE::Host
+} // namespace AE::Host

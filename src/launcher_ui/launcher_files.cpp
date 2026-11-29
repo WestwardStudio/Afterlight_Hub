@@ -1,4 +1,4 @@
-// Copyright (c) 2026 UniVex Studios. All Rights Reserved.
+// Copyright (c) 2026 Westward Studio. All Rights Reserved.
 
 #include "launcher_files.h"
 
@@ -7,7 +7,7 @@
 #include <chrono>
 #include <system_error>
 
-namespace UVE::LauncherUI {
+namespace AE::LauncherUI {
 namespace {
 
 inline constexpr std::uint64_t kBytesPerUnitStep = 1024U;
@@ -38,4 +38,4 @@ std::filesystem::path UniqueTemporaryPath(const std::string_view prefix, const s
                    std::string(suffix));
 }
 
-} // namespace UVE::LauncherUI
+} // namespace AE::LauncherUI
